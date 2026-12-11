@@ -1,11 +1,11 @@
 import { useRef } from 'react'
 import {
   CALLS, CALL_ORDER, CallType, DIAGNOZA_CODE, FIRST_MONTH, LAST_MONTH, Scenario, TODAY, WEEKDAY_LABELS,
-  addDays, addMonths, cap, dateLong, dateWithDay, dayName, dayState, isEmail, monthHasFree, monthName, monthWeeks,
-  nearestFree, sameDay, slotsFor, slotsLabel, timeRange,
+  addDays, addMonths, cap, dateLong, dayName, dayState, isEmail, monthHasFree, monthName, monthWeeks,
+  nearestFree, sameDay, slotsFor, slotsLabel,
 } from '../data'
 import { Draft } from '../state'
-import { AfterNote, Author, IconAlert, IconArrow, IconCalendarX, IconCheck, IconChevronLeft, IconChevronRight, IconMail, Meta, Title } from '../ui'
+import { AfterNote, Author, IconAlert, IconArrow, IconCalendarX, IconCheck, IconChevronLeft, IconChevronRight, IconMail, Meta, Segmented, Title } from '../ui'
 
 interface Props {
   draft: Draft
@@ -39,28 +39,22 @@ export default function Termin({ draft, update, scenario, onNext, notify }: Prop
     <div className="card">
       <aside className="panel">
         <Author />
-        <div className="tabs" role="tablist">
-          {CALL_ORDER.map((t) => (
-            <button key={t} type="button" role="tab" aria-selected={type === t} className={`tab t-button-s${type === t ? ' is-active' : ''}`} onClick={() => setType(t)}>
-              {CALLS[t].tab}
-            </button>
-          ))}
-        </div>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--spacing-xs)' }}>
+        <Segmented options={CALL_ORDER.map((t) => ({ value: t, label: CALLS[t].tab }))} value={type} onChange={setType} />
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--spacing-m)' }}>
           <Title text={CALLS[type].title} />
-          <p className="t-body-m c-subtle">{CALLS[type].description}</p>
+          <p className="t-body-m c-gray" style={{ lineHeight: 'var(--leading-body-s)' }}>{CALLS[type].description}</p>
         </div>
         {type === 'oferta' && <OfferEmail value={draft.offerEmail} onChange={(v) => update({ offerEmail: v })} />}
         {type === 'diagnoza' && <CodeInput value={draft.code} onChange={(v) => update({ code: v })} onResend={() => notify('Kod wysłany ponownie na adres z Pulpitu Projektu')} />}
-        <Meta type={type} />
+        <Meta type={type} compact />
         <AfterNote />
       </aside>
 
       <section className="col-cal">
         <div className="month-head">
           <div style={{ display: 'flex', alignItems: 'baseline', gap: 'var(--spacing-xs)' }}>
-            <span className="t-header-m">{monthName(month)}</span>
-            <span className="t-header-m c-subtle">{month.getFullYear()}</span>
+            <span className="t-month">{monthName(month)}</span>
+            <span className="t-month t-month-year c-subtle">{month.getFullYear()}</span>
           </div>
           <div className="nav">
             <button type="button" className="nav-btn" aria-label="Poprzedni miesiąc" disabled={month <= FIRST_MONTH} onClick={() => update({ month: addMonths(month, -1) })}>
@@ -75,7 +69,7 @@ export default function Termin({ draft, update, scenario, onNext, notify }: Prop
         <div className="grid">
           <div className="grid-head">
             {WEEKDAY_LABELS.map((l) => (
-              <span key={l} className="t-body-xs c-subtle upper">{l}</span>
+              <span key={l} className="t-body-xs upper c-weekday">{l}</span>
             ))}
           </div>
           {monthWeeks(month).map((week, wi) => (
@@ -87,7 +81,7 @@ export default function Termin({ draft, update, scenario, onNext, notify }: Prop
                 const cls = `day t-body-m day-${st}${sel ? ' is-selected' : ''}`
                 if (st === 'off') return <span key={di} className={cls}>{d.getDate()}</span>
                 return (
-                  <button key={di} type="button" className={cls} onClick={() => pickDay(d)} title={st === 'full' ? 'Brak wolnych godzin' : undefined}>
+                  <button key={di} type="button" className={cls} onClick={() => pickDay(d)} >
                     {d.getDate()}
                   </button>
                 )
@@ -97,9 +91,8 @@ export default function Termin({ draft, update, scenario, onNext, notify }: Prop
         </div>
 
         <div className="legend">
-          <div className="legend-item"><span className="dot" /><span className="t-body-xs c-muted">Wolne terminy</span></div>
-          <div className="legend-item"><span className="dot dot-full" /><span className="t-body-xs c-muted">Dzień pełny</span></div>
-          <span className="t-body-xs c-muted">{monthEmpty ? 'W tym miesiącu nie ma już wolnych terminów' : 'Rezerwacja najpóźniej 24 h przed rozmową'}</span>
+          <div className="legend-item"><span className="dot" /><span className="t-body-xs c-subtle">Wolne terminy</span></div>
+          <span className="t-body-xs c-subtle">{monthEmpty ? 'W tym miesiącu nie ma już wolnych terminów' : 'Rezerwacja najpóźniej 24 h przed rozmową'}</span>
         </div>
       </section>
 
@@ -134,12 +127,9 @@ export default function Termin({ draft, update, scenario, onNext, notify }: Prop
           </>
         )}
         <div className="slots-foot">
-          <button type="button" className="btn btn-brand btn-full t-button-l" disabled={!canNext} onClick={onNext}>
+          <button type="button" className="btn btn-brand btn-full t-button-l" disabled={!canNext} onClick={onNext} title={blockReason || undefined}>
             Dalej <IconArrow />
           </button>
-          <span className="t-body-xs c-subtle" style={{ textAlign: 'center' }}>
-            {canNext && date && time ? `${dateWithDay(date)}, ${timeRange(time, CALLS[type].minutes)}` : blockReason}
-          </span>
         </div>
       </section>
     </div>

@@ -1,4 +1,4 @@
-import { ReactNode } from 'react'
+import { ReactNode, useCallback, useLayoutEffect, useRef, useState } from 'react'
 import { CALLS, CallType, timeRange, dateWithDay } from './data'
 
 type IconProps = { size?: number; color?: string; stroke?: number }
@@ -37,7 +37,7 @@ export function Author() {
       <Avatar />
       <div>
         <div className="t-header-xs">Rafał Kurek</div>
-        <div className="t-body-s c-subtle">Strategia marki i strony www</div>
+        <div className="t-body-s c-gray">Strategia marki i strony www</div>
       </div>
     </div>
   )
@@ -56,7 +56,21 @@ export function Title({ text, className = 't-header-l' }: { text: string; classN
   )
 }
 
-export function Meta({ type }: { type: CallType }) {
+export function Meta({ type, compact }: { type: CallType; compact?: boolean }) {
+  if (compact) {
+    return (
+      <div className="meta meta-compact">
+        <div className="meta-row">
+          <IconClock color="var(--color-text-subtle)" />
+          <span className="t-body-m">{CALLS[type].minutes} minut</span>
+        </div>
+        <div className="meta-row">
+          <IconVideo color="var(--color-text-subtle)" />
+          <span className="t-body-m">Google Meet</span>
+        </div>
+      </div>
+    )
+  }
   return (
     <div className="meta">
       <div className="meta-row">
@@ -132,6 +146,59 @@ export function TermBox({ type, date, time, onChange, taken }: { type: CallType;
           </button>
         )}
       </div>
+    </div>
+  )
+}
+
+interface SegOption<T extends string> {
+  value: T
+  label: string
+}
+
+export function Segmented<T extends string>({ options, value, onChange, size = 's' }: { options: SegOption<T>[]; value: T; onChange: (v: T) => void; size?: 's' | 'm' }) {
+  const wrap = useRef<HTMLDivElement>(null)
+  const items = useRef<Partial<Record<T, HTMLButtonElement | null>>>({})
+  const [hover, setHover] = useState<T | null>(null)
+  const [box, setBox] = useState<{ x: number; w: number } | null>(null)
+  const target = hover ?? value
+
+  const measure = useCallback(() => {
+    const el = items.current[target]
+    if (el) setBox({ x: el.offsetLeft, w: el.offsetWidth })
+  }, [target])
+
+  useLayoutEffect(() => {
+    measure()
+    window.addEventListener('resize', measure)
+    return () => window.removeEventListener('resize', measure)
+  }, [measure])
+
+  useLayoutEffect(() => {
+    if (!wrap.current || typeof ResizeObserver === 'undefined') return
+    const ro = new ResizeObserver(() => measure())
+    ro.observe(wrap.current)
+    return () => ro.disconnect()
+  }, [measure])
+
+  return (
+    <div className={`tabs${size === 'm' ? ' tabs-m' : ''}`} role="tablist" ref={wrap} onMouseLeave={() => setHover(null)}>
+      {box && <span className="tabs-pill" aria-hidden style={{ width: box.w, transform: `translateX(${box.x}px)` }} />}
+      {options.map((o) => (
+        <button
+          key={o.value}
+          ref={(el) => { items.current[o.value] = el }}
+          type="button"
+          role="tab"
+          aria-selected={value === o.value}
+          className={`tab ${size === 'm' ? 't-button-m' : 't-button-s'}${target === o.value ? ' is-active' : ''}`}
+          onMouseEnter={() => setHover(o.value)}
+          onFocus={() => setHover(o.value)}
+          onBlur={() => setHover(null)}
+          onClick={() => onChange(o.value)}
+        >
+          {o.label}
+        </button>
+      ))}
     </div>
   )
 }

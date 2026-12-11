@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { DIAGNOZA_CODE, FIRST_MONTH, PROJECT, Scenario, pad } from './data'
 import { Booking, Draft, Mail, MailKind, Screen, initialDraft } from './state'
 import Termin from './screens/Termin'
@@ -33,9 +33,27 @@ export default function App() {
     return () => clearTimeout(t)
   }, [toast])
 
+  const [shown, setShown] = useState<Screen>('termin')
+  const [phase, setPhase] = useState<'in' | 'out'>('in')
+  const lastBooking = useRef<Booking | null>(null)
+  if (booking) lastBooking.current = booking
+  const view = booking ?? lastBooking.current
+
   useEffect(() => {
-    window.scrollTo({ top: 0 })
-  }, [screen])
+    if (screen === shown) return
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      setShown(screen)
+      window.scrollTo({ top: 0 })
+      return
+    }
+    setPhase('out')
+    const t = setTimeout(() => {
+      setShown(screen)
+      setPhase('in')
+      window.scrollTo({ top: 0 })
+    }, 280)
+    return () => clearTimeout(t)
+  }, [screen, shown])
 
   const update = (patch: Partial<Draft>) => setDraft((d) => ({ ...d, ...patch }))
   const notify = (msg: string) => setToast(msg)
@@ -135,19 +153,20 @@ export default function App() {
 
   return (
     <>
-      <main className={`page${screen === 'skrzynka' ? ' page-top' : ''}`}>
-        {screen === 'termin' && <Termin draft={draft} update={update} scenario={scenario} onNext={fromTermin} notify={notify} />}
-        {screen === 'link' && (
+      <main className={`page${shown === 'skrzynka' ? ' page-top' : ''}`}>
+        <div key={shown} className={`stage stage-${phase}`}>
+        {shown === 'termin' && <Termin draft={draft} update={update} scenario={scenario} onNext={fromTermin} notify={notify} />}
+        {shown === 'link' && (
           <LinkWyslany email={draft.offerEmail} notify={notify} onChangeEmail={() => setScreen('termin')} onOpenMail={() => openInbox(mails.filter((m) => m.kind === 'link').at(-1)?.id ?? null)} />
         )}
-        {screen === 'link-wygasl' && (
+        {shown === 'link-wygasl' && (
           <LinkWygasl
             email={draft.offerEmail}
             onResend={() => { addMails([{ kind: 'link', booking: null, to: draft.offerEmail }]); setScenario((s) => ({ ...s, linkExpired: false })); setScreen('link') }}
             onWstepna={() => { update({ type: 'wstepna', time: null }); setScreen('termin') }}
           />
         )}
-        {screen === 'dane' && (
+        {shown === 'dane' && (
           <Dane
             draft={draft}
             update={update}
@@ -158,12 +177,12 @@ export default function App() {
             onConfirm={confirm}
           />
         )}
-        {screen === 'potwierdzenie' && booking && <Potwierdzenie booking={booking} banner={banner} onChange={goChange} notify={notify} />}
-        {screen === 'zmiana' && booking && (
-          <Zmiana key={`${booking.date.getTime()}-${booking.time}-${zmianaTab}`} booking={booking} scenario={scenario} initialTab={zmianaTab} onReschedule={reschedule} onCancel={cancel} onBack={() => setScreen('potwierdzenie')} />
+        {shown === 'potwierdzenie' && view && <Potwierdzenie booking={view} banner={banner} onChange={goChange} notify={notify} />}
+        {shown === 'zmiana' && view && (
+          <Zmiana key={`${view.date.getTime()}-${view.time}-${zmianaTab}`} booking={view} scenario={scenario} initialTab={zmianaTab} onReschedule={reschedule} onCancel={cancel} onBack={() => setScreen('potwierdzenie')} />
         )}
-        {screen === 'odwolano' && <Odwolano onNew={startNew} />}
-        {screen === 'skrzynka' && (
+        {shown === 'odwolano' && <Odwolano onNew={startNew} />}
+        {shown === 'skrzynka' && (
           <Skrzynka
             key={focusMail ?? 'all'}
             mails={mails}
@@ -174,6 +193,7 @@ export default function App() {
             onNew={startNew}
           />
         )}
+        </div>
       </main>
 
       {toast && <div className="toast t-button-m" role="status">{toast}</div>}

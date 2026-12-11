@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { CALLS, CANCEL_REASONS, Scenario, addDays, changeDeadline, dateKey, dateLong, dateWithDay, dayName, dayShort, isWorkingDay, sameDay, slotsFor } from '../data'
 import { Booking } from '../state'
-import { Chip } from '../ui'
+import { Chip, Segmented } from '../ui'
 
 interface Props {
   booking: Booking
@@ -13,7 +13,7 @@ interface Props {
 }
 
 export default function Zmiana({ booking, scenario, initialTab, onReschedule, onCancel, onBack }: Props) {
-  const [tab, setTab] = useState(initialTab)
+  const [tab, setTab] = useState<'przeloz' | 'odwolaj'>(initialTab)
   const call = CALLS[booking.type]
   const taken = [`${dateKey(booking.date)} ${booking.time}`]
 
@@ -44,10 +44,7 @@ export default function Zmiana({ booking, scenario, initialTab, onReschedule, on
         </div>
         <span className="t-body-xs c-subtle">Zmiany do {changeDeadline(booking.date, booking.time)}</span>
       </div>
-      <div className="tabs tabs-m" role="tablist">
-        <button type="button" role="tab" aria-selected={tab === 'przeloz'} className={`tab t-button-m${tab === 'przeloz' ? ' is-active' : ''}`} onClick={() => setTab('przeloz')}>Przełóż</button>
-        <button type="button" role="tab" aria-selected={tab === 'odwolaj'} className={`tab t-button-m${tab === 'odwolaj' ? ' is-active' : ''}`} onClick={() => setTab('odwolaj')}>Odwołaj</button>
-      </div>
+      <Segmented size="m" options={[{ value: 'przeloz', label: 'Przełóż' }, { value: 'odwolaj', label: 'Odwołaj' }]} value={tab} onChange={setTab} />
 
       {tab === 'przeloz' ? (
         <>

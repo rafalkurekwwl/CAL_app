@@ -98,6 +98,7 @@ export type DayState = 'off' | 'free' | 'full'
 
 export function dayState(d: Date, type: CallType, s: Scenario): DayState {
   if (!isWorkingDay(d)) return 'off'
+  if (FULL_DAYS.has(dateKey(d)) && !s.decemberFull) return 'free'
   return slotsFor(d, type, s).length ? 'free' : 'full'
 }
 
