@@ -35,9 +35,11 @@ export function Termin({ s, zmien, idz, wyslij, czeka, przeloz }: EkranProps & {
       tytul={przeloz ? 'Wybierz nowy termin' : 'Wybierz termin'}
       tytulTel={przeloz ? undefined : 'Rozmowa wstępna'}
       opis={pusty ? brak : przeloz ? 'Obecny zwolni się, gdy potwierdzisz zmianę' : 'Najwcześniej 24 godziny od teraz'}
-      opisTel={pusty ? brak : obecny ? `Obecny termin: ${dzien(obecny.data)}, ${dataKrotka(obecny.data)}, ${obecny.godzina}` : '15 minut, telefon albo Google Meet'}
-      dopisek={obecny ? `Obecny termin: ${dzien(obecny.data)}, ${dataKrotka(obecny.data)}, ${obecny.godzina}` : '15 minut, telefon albo Google Meet'}
+      opisTel={pusty ? brak : obecny ? `Teraz: ${dzien(obecny.data)}, ${dataKrotka(obecny.data)}, ${obecny.godzina}` : '15 minut, telefon albo Google Meet'}
+      dopisek={obecny ? `Teraz: ${dzien(obecny.data)}, ${dataKrotka(obecny.data)}, ${obecny.godzina}` : '15 minut, telefon albo Google Meet'}
+      ciasno
       stopka={przeloz ? zostaw : inna}
+      dol={akcja()}
     >
       <div className="kalendarz">
         <div className="wiersz">
@@ -48,7 +50,7 @@ export function Termin({ s, zmien, idz, wyslij, czeka, przeloz }: EkranProps & {
           </div>
         </div>
         <div className="dni">
-          {['Pon', 'Wt', 'Śr', 'Czw', 'Pt', 'Sob', 'Ndz'].map((n) => <span key={n} className="cichy">{n}</span>)}
+          {['Pon', 'Wt', 'Śr', 'Czw', 'Pt', 'Sob', 'Ndz'].map((n) => <span key={n} className="drobny dzien-tygodnia">{n}</span>)}
           {tyg.flat().map((k, i) => {
             if (!k) return <span key={`p${i}`} />
             const nr = Number(k.slice(8))
@@ -65,12 +67,12 @@ export function Termin({ s, zmien, idz, wyslij, czeka, przeloz }: EkranProps & {
       </div>
       {pusty && najblizszy ? (
         <div className="kolumna odstep-2xs pod-kalendarzem">
-          <span className="cichy">Najbliższy wolny termin</span>
+          <span className="pytanie-termin">Najbliższy wolny termin</span>
           <span className="tytul">{dataPelna(najblizszy.data)}, {najblizszy.godzina}</span>
         </div>
       ) : (
         <div className="kolumna odstep-xs pod-kalendarzem">
-          <span className="cichy" aria-live="polite">{s.data ? `Wolne godziny, ${dzien(s.data)} ${dataKrotka(s.data)}` : wTymMiesiacu ? '' : 'Wybierz dzień, a pokażę wolne godziny'}</span>
+          <span className="pytanie-termin" aria-live="polite">{s.data ? `Wolne godziny, ${dzien(s.data)} ${dataKrotka(s.data)}` : wTymMiesiacu ? '' : 'Wybierz dzień, a pokażę wolne godziny'}</span>
           {s.data && (
             <div className="godziny">
               {godziny.map((g) => <Wybor key={g} jest={s.godzina === g} onClick={() => zmien({ godzina: g })}>{g}</Wybor>)}
@@ -78,8 +80,7 @@ export function Termin({ s, zmien, idz, wyslij, czeka, przeloz }: EkranProps & {
           )}
         </div>
       )}
-      <p className="cichy tylko-tel">{przeloz ? zostaw : inna}</p>
-      {akcja()}
+      <p className="cichy tylko-tel pod-godzinami">{przeloz ? zostaw : inna}</p>
     </Uklad>
   )
 }

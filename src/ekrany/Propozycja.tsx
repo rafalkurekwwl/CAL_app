@@ -1,5 +1,5 @@
 import { wielka } from '../daty'
-import { Akcja, Pole, Uklad, Wybor, pokazBlad } from '../ui'
+import { Akcja, Pole, Segment, Uklad, Wybor, pokazBlad } from '../ui'
 import { PORY, poprawnyEmail } from '../stan'
 import { EkranProps } from '../App'
 
@@ -29,9 +29,11 @@ export function InnaGodzina({ s, zmien, idz, wyslij, czeka }: EkranProps) {
   }
 
   return (
-    <Uklad id="inna" tytul="Kiedy Ci pasuje?" opis="Odpowiem mailem w ciągu 24 godzin" wstecz={{ nazwa: 'Kalendarz', onClick: () => idz('termin') }} stopka={dane}>
+    <Uklad id="inna" tytul="Kiedy Ci pasuje?" opis="Odpowiem mailem w ciągu 24 godzin" wstecz={{ nazwa: 'Kalendarz', onClick: () => idz('termin') }} ciasno stopka={dane}
+      dol={<Akcja nazwa="Wysyłam propozycję" zwykla czeka={czeka} blad={s.blad && 'Brak połączenia. Propozycja nie została wysłana.'} onClick={dalej} prawo={dane} />}
+    >
       <div className="kolumna odstep-xs" role="group">
-        <span className={bladDni ? 'kolor-blad' : 'cichy'}>{bladDni ? 'Wybierz przynajmniej jeden dzień' : 'Dni, możesz wybrać kilka'}</span>
+        <span className={bladDni ? 'kolor-blad' : undefined}>{bladDni ? 'Wybierz przynajmniej jeden dzień' : 'Dni, możesz wybrać kilka'}</span>
         <div className="rzad">
           {DNI.map((d) => {
             const jest = s.dni.includes(d.nr)
@@ -40,15 +42,14 @@ export function InnaGodzina({ s, zmien, idz, wyslij, czeka }: EkranProps) {
         </div>
       </div>
       <div className="kolumna odstep-xs" role="group">
-        <span className={bladPory ? 'kolor-blad' : 'cichy'}>{bladPory ? 'Wybierz porę dnia' : 'Pora dnia'}</span>
-        <div className="rzad">{PORY.map((p) => <Wybor key={p} jest={s.pora === p} onClick={() => zmien({ pora: p })}>{p}</Wybor>)}</div>
+        <span className={bladPory ? 'kolor-blad' : undefined}>{bladPory ? 'Wybierz porę dnia' : 'Pora dnia'}</span>
+        <Segment opcje={PORY.map((p) => ({ v: p, nazwa: p }))} wybrana={s.pora} onWybor={(pora) => zmien({ pora })} />
       </div>
       <div className="pola">
         <Pole id="inna-imie" etykieta="Imię i nazwisko" auto="name" wartosc={k.imie} blad={bladImie} onZmiana={(imie) => zmien({ kontakt: { ...k, imie } })} />
         <Pole id="inna-email" etykieta="E-mail służbowy" typ="email" auto="email" wartosc={k.email} blad={bladEmail} onZmiana={(email) => zmien({ kontakt: { ...k, email } })} />
+        <Pole id="inna-uwagi" cale etykieta="Coś jeszcze? (opcjonalnie)" przyklad="Np. konkretna data albo godzina" wartosc={s.uwagi} onZmiana={(uwagi) => zmien({ uwagi })} />
       </div>
-      <Pole id="inna-uwagi" etykieta="Coś jeszcze? (opcjonalnie)" przyklad="Np. konkretna data albo godzina" wartosc={s.uwagi} onZmiana={(uwagi) => zmien({ uwagi })} />
-      <Akcja nazwa="Wysyłam propozycję" zwykla czeka={czeka} blad={s.blad && 'Brak połączenia. Propozycja nie została wysłana.'} onClick={dalej} prawo={dane} />
     </Uklad>
   )
 }
@@ -63,15 +64,14 @@ export function Wyslana({ s }: EkranProps) {
     <Uklad
       id="wyslana"
       tytul="Mam Twoją propozycję"
-      opis={`W ciągu 24 godzin wyślę konkretny termin na ${s.kontakt.email}`}
+      opis={`W ciągu 24 godzin wyślę termin na ${s.kontakt.email}`}
       stopka="Możesz zamknąć tę stronę"
-      razem={
-        <div className="ramka wierszami">
-          {wiersze.map(([n, w]) => <div key={n} className="wiersz tekst-m"><span className="cichy">{n}</span><span>{w}</span></div>)}
-        </div>
-      }
+      ciasno
+      dol={<Akcja nazwa="Wracam na stronę" href="https://rafalkurek.pl" />}
     >
-      <Akcja nazwa="Wracam na stronę" href="https://rafalkurek.pl" />
+      <div className="ramka wierszami">
+        {wiersze.map(([n, w]) => <div key={n} className="wiersz wartosc"><span className="cichy">{n}</span><span>{w}</span></div>)}
+      </div>
     </Uklad>
   )
 }

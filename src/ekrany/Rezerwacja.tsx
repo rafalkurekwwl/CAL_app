@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { dataKrotka, dataPelna, plusDni, zakres } from '../daty'
-import { Akcja, Fakty, Lista, Potwierdzone, Uklad } from '../ui'
+import { Akcja, Fakty, Potwierdzone, Rozwijane, Uklad } from '../ui'
 import { LINK_MEET, MOJ_NUMER, POWODY } from '../stan'
 import { linkGoogle, linkOutlook, pobierzIcs } from '../kalendarz'
 import { EkranProps } from '../App'
@@ -44,30 +44,57 @@ export function Gotowe({ s, zmien, idz }: EkranProps) {
   const kroki = [
     ['Przypomnienie', 'Przyjdzie mailem dzień przed rozmową'],
     ['Przygotowanie', 'Czytam Twoje odpowiedzi i oglądam stronę'],
-    ['Rozmowa', meet ? `Łączymy się przez link o ${r.godzina}` : `Dzwonię o ${r.godzina} z numeru ${MOJ_NUMER}`],
+    ['Rozmowa', meet ? `Łączymy się przez link o ${r.godzina}` : MOJ_NUMER ? `Dzwonię o ${r.godzina} z numeru ${MOJ_NUMER}` : `Dzwonię o ${r.godzina}`],
   ]
   const zamknij = () => zmien({ menu: false })
 
   return (
     <Uklad
       id="gotowe"
-      luzno
       krok={3}
       nazwaKroku="Gotowe"
       tytul={s.przelozony ? 'Termin przełożony' : 'Rozmowa umówiona'}
       opis={`Potwierdzenie przyjdzie na ${k.email}`}
       stopka="Możesz zamknąć tę stronę. Wszystko masz w mailu."
       panel={<Fakty termin={r} forma={r.forma} osoba={r.osoba} status="potwierdzony" />}
+      dol={
+        <>
+          <div className="wiersz pod-linia">
+            <div className="kolumna">
+              <span className="podpowiedz">Zmiana planów</span>
+              <span className="wartosc"><span className="tylko-komp">Do końca dnia {zmiana}</span><span className="tylko-tel">Do {zmiana}</span></span>
+            </div>
+            <div className="rzad">
+              <button type="button" className="maly" onClick={() => idz('przeloz', { data: null, godzina: null, miesiac: r.data.slice(0, 7) })}>Przełóż</button>
+              <button type="button" className="maly" onClick={() => idz('odwolaj', { powod: null })}>Odwołaj</button>
+            </div>
+          </div>
+          <div ref={pole} className="akcja-pole">
+            <Akcja
+              nazwa="Dodaj do kalendarza"
+              rozwiniete={s.menu}
+              onClick={() => zmien({ menu: !s.menu })}
+              menu={s.menu && (
+                <div className="menu">
+                  <a href={linkGoogle(r, k)} target="_blank" rel="noreferrer" onClick={zamknij}>Google</a>
+                  <a href={linkOutlook(r, k)} target="_blank" rel="noreferrer" onClick={zamknij}>Outlook</a>
+                  <button type="button" onClick={() => { pobierzIcs(r, k); zamknij() }}>Apple i inne, plik .ics</button>
+                </div>
+              )}
+            />
+          </div>
+        </>
+      }
     >
       <div className="ramka wierszami">
         <div className="wiersz tylko-tel">
-          <div className="kolumna odstep-3xs"><span className="cichy">{dataPelna(r.data)}</span><span className="tekst-m">{zakres(r.godzina)}</span></div>
+          <div className="kolumna odstep-3xs"><span className="podpowiedz">{dataPelna(r.data)}</span><span className="wartosc">{zakres(r.godzina)}</span></div>
           <Potwierdzone rozmiar={24} />
         </div>
         <div className="wiersz pierwszy">
           <div className="kolumna odstep-3xs">
-            <span className="cichy">{meet ? 'Link do rozmowy' : 'Zadzwonię na numer'}</span>
-            <span className="tekst-m">{meet ? LINK_MEET : k.telefon}</span>
+            <span className="podpowiedz">{meet ? 'Link do rozmowy' : 'Zadzwonię na numer'}</span>
+            <span className="wartosc">{meet ? LINK_MEET : k.telefon}</span>
           </div>
           {meet ? (
             <button type="button" className="maly" onClick={() => kopiuj(`https://${LINK_MEET}`)}>{skopiowano ? 'Skopiowano' : 'Kopiuj'}</button>
@@ -77,37 +104,13 @@ export function Gotowe({ s, zmien, idz }: EkranProps) {
         </div>
       </div>
       <div className="kolumna odstep-l co-dalej">
-        <span className="cichy">Co dalej</span>
+        <span className="tekst-m">Co dalej</span>
         {kroki.map(([n, o], i) => (
           <div key={n} className="krok">
             <span className="numer">{i + 1}</span>
-            <div className="kolumna odstep-3xs"><span className="tekst-m">{n}</span><span className="cichy">{o}</span></div>
+            <div className="kolumna"><span className="tekst-c">{n}</span><span className="drobny jasny">{o}</span></div>
           </div>
         ))}
-      </div>
-      <div className="wiersz pod-linia">
-        <div className="kolumna odstep-3xs">
-          <span className="cichy">Zmiana planów</span>
-          <span className="tekst-m"><span className="tylko-komp">Do końca dnia {zmiana}</span><span className="tylko-tel">Do {zmiana}</span></span>
-        </div>
-        <div className="rzad">
-          <button type="button" className="maly" onClick={() => idz('przeloz', { data: null, godzina: null, miesiac: r.data.slice(0, 7) })}>Przełóż</button>
-          <button type="button" className="maly" onClick={() => idz('odwolaj', { powod: null })}>Odwołaj</button>
-        </div>
-      </div>
-      <div ref={pole} className="akcja-pole">
-        <Akcja
-          nazwa="Dodaj do kalendarza"
-          rozwiniete={s.menu}
-          onClick={() => zmien({ menu: !s.menu })}
-          menu={s.menu && (
-            <div className="menu">
-              <a href={linkGoogle(r, k)} target="_blank" rel="noreferrer" onClick={zamknij}>Google</a>
-              <a href={linkOutlook(r, k)} target="_blank" rel="noreferrer" onClick={zamknij}>Outlook</a>
-              <button type="button" onClick={() => { pobierzIcs(r, k); zamknij() }}>Apple i inne, plik .ics</button>
-            </div>
-          )}
-        />
       </div>
     </Uklad>
   )
@@ -124,13 +127,16 @@ export function Odwolaj({ s, zmien, idz, wyslij, czeka, odwolaj }: EkranProps & 
       wstecz={{ nazwa: 'Zostaw', onClick: () => idz('gotowe') }}
       stopka="Powód możesz pominąć"
       panel={<Fakty termin={r} forma={r.forma} osoba={r.osoba} status="potwierdzony" />}
+      dol={<Akcja nazwa="Odwołuję rozmowę" odwolanie czeka={czeka} blad={s.blad && 'Brak połączenia. Rozmowa nie jest odwołana.'} onClick={() => wyslij(odwolaj)} />}
     >
       <div className="ramka wiersz">
-        <div className="kolumna odstep-3xs"><span className="tekst-m">Pasuje inny dzień?</span><span className="cichy">Twoje odpowiedzi zostają</span></div>
+        <div className="kolumna"><span className="tekst-c">Pasuje inny dzień?</span><span className="drobny">Twoje odpowiedzi zostają</span></div>
         <button type="button" className="maly" onClick={() => idz('przeloz', { data: null, godzina: null, miesiac: r.data.slice(0, 7) })}>Przełóż</button>
       </div>
-      <Lista pytanie="Co się zmieniło? (opcjonalnie)" opcje={POWODY} wybrana={s.powod} onWybor={(powod) => zmien({ powod })} />
-      <Akcja nazwa="Odwołuję rozmowę" odwolanie czeka={czeka} blad={s.blad && 'Brak połączenia. Rozmowa nie jest odwołana.'} onClick={() => wyslij(odwolaj)} />
+      <div className="kolumna odstep-xs">
+        <span>Co się zmieniło? (opcjonalnie)</span>
+        <Rozwijane nazwa="Wybierz powód" opcje={POWODY} wybrana={s.powod} onWybor={(powod) => zmien({ powod })} />
+      </div>
     </Uklad>
   )
 }
@@ -145,11 +151,9 @@ export function Odwolana({ s, nowy }: EkranProps & { nowy: () => void }) {
       opis={`Potwierdzenie przyjdzie na ${s.kontakt.email}`}
       stopka="Możesz zamknąć tę stronę"
       panel={<Fakty termin={r} forma={r.forma} osoba={r.osoba} status="odwolana" />}
-      razem={
-        <div className="ramka kolumna odstep-3xs"><span className="tekst-m">Temat wróci? Wybierz nowy termin</span><span className="cichy">Zachowam Twoje odpowiedzi, więc zajmie to chwilę</span></div>
-      }
+      dol={<Akcja nazwa="Wybieram nowy termin" onClick={nowy} />}
     >
-      <Akcja nazwa="Wybieram nowy termin" onClick={nowy} />
+      <div className="ramka kolumna"><span className="tekst-c">Temat wróci? Wybierz nowy termin</span><span className="drobny">Zachowam Twoje odpowiedzi, więc zajmie to chwilę</span></div>
     </Uklad>
   )
 }
@@ -163,17 +167,19 @@ export function DzienRozmowy({ s }: EkranProps) {
     <Uklad
       id="dzien"
       tytul={`Rozmawiamy dziś o ${r.godzina}`}
-      opis="Coś wypadło? Napisz SMS, a ustalimy nowy termin"
+      opis={MOJ_NUMER ? 'Coś wypadło? Napisz SMS, a ustalimy nowy termin' : 'Coś wypadło? Odpowiedz na mail z potwierdzeniem'}
       stopka="Zmiana przez stronę była możliwa do końca wczorajszego dnia"
       panel={<Fakty termin={r} forma={r.forma} osoba={r.osoba} status="potwierdzony" />}
-      razem={
-        <div className="ramka wierszami">
-          <div className="kolumna odstep-3xs"><span className="cichy">{meet ? 'Link do rozmowy' : 'Zadzwonię na numer'}</span><span className="tekst-m">{meet ? LINK_MEET : s.kontakt.telefon}</span></div>
-          <div className="kolumna odstep-3xs"><span className="cichy">Mój numer</span><span className="tekst-m">{MOJ_NUMER}</span></div>
-        </div>
+      dol={
+        meet ? <Akcja nazwa="Dołączam do rozmowy" href={`https://${LINK_MEET}`} />
+          : MOJ_NUMER ? <Akcja nazwa={skopiowano ? 'Numer skopiowany' : 'Kopiuję numer'} onClick={() => kopiuj(MOJ_NUMER)} />
+            : <Akcja nazwa="Wracam na stronę" href="https://rafalkurek.pl" />
       }
     >
-      {meet ? <Akcja nazwa="Dołączam do rozmowy" href={`https://${LINK_MEET}`} /> : <Akcja nazwa={skopiowano ? 'Numer skopiowany' : 'Kopiuję numer'} onClick={() => kopiuj(MOJ_NUMER)} />}
+      <div className="ramka wierszami">
+        <div className="kolumna odstep-3xs"><span className="podpowiedz">{meet ? 'Link do rozmowy' : 'Zadzwonię na numer'}</span><span className="wartosc">{meet ? LINK_MEET : s.kontakt.telefon}</span></div>
+        {MOJ_NUMER && <div className="kolumna odstep-3xs"><span className="podpowiedz">Mój numer</span><span className="wartosc">{MOJ_NUMER}</span></div>}
+      </div>
     </Uklad>
   )
 }

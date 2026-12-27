@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { POKAZY, Stan, poczatek } from './stan'
+import { POKAZY, Stan, ZE_ZGLOSZENIA, poczatek } from './stan'
 
 function Przelacznik({ nazwa, jest, onClick }: { nazwa: string; jest: boolean; onClick: () => void }) {
   return <button type="button" role="switch" aria-checked={jest} className="przelacznik" onClick={onClick}><span>{nazwa}</span><i /></button>
@@ -21,6 +21,7 @@ export function Testy({ s, zmien, ustaw }: { s: Stan; zmien: (z: Partial<Stan>) 
           <button type="button" className="maly" onClick={() => przejdz(poczatek(true))}>Zna zgłoszenie</button>
           <button type="button" className="maly" onClick={() => przejdz(poczatek(false))}>Bez zgłoszenia</button>
         </div>
+        <span className="drobny">Bez zgłoszenia wpisz {ZE_ZGLOSZENIA.email} i 601 234 567, a strona rozpozna klienta.</span>
       </div>
       <div className="kolumna">
         <span className="cichy">Sytuacje w trakcie klikania</span>

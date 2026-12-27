@@ -14,7 +14,7 @@ function naUtc(data: string, godzina: string): Date {
 const stempel = (d: Date) => d.toISOString().replace(/[-:]|\.\d{3}/g, '')
 const ramy = (r: Rezerwacja) => ({ start: naUtc(r.data, r.godzina), stop: naUtc(r.data, koniec(r.godzina)) })
 const miejsce = (r: Rezerwacja, k: Kontakt) => (r.forma === 'meet' ? `https://${LINK_MEET}` : `Telefon ${k.telefon}`)
-const opis = (r: Rezerwacja) => (r.forma === 'meet' ? `Link do rozmowy: https://${LINK_MEET}` : `Rafał Kurek zadzwoni z numeru ${MOJ_NUMER}`)
+const opis = (r: Rezerwacja) => (r.forma === 'meet' ? `Link do rozmowy: https://${LINK_MEET}` : MOJ_NUMER ? `Rafał Kurek zadzwoni z numeru ${MOJ_NUMER}` : 'Rafał Kurek zadzwoni o tej godzinie')
 
 export function linkGoogle(r: Rezerwacja, k: Kontakt) {
   const { start, stop } = ramy(r)

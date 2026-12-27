@@ -1,3 +1,4 @@
+@font-face { font-family: 'Satoshi'; src: url('./assets/Satoshi-Regular.woff2') format('woff2'); font-weight: 400; font-display: swap; }
 @font-face { font-family: 'Satoshi'; src: url('./assets/Satoshi-Medium.woff2') format('woff2'); font-weight: 500; font-display: swap; }
 @font-face { font-family: 'Satoshi'; src: url('./assets/Satoshi-Bold.woff2') format('woff2'); font-weight: 700; font-display: swap; }
 
@@ -9,6 +10,7 @@
   --color-bg-brand: #AA9AE5;
   --color-bg-surface: #FCFCFC;
   --color-text-default: #090909;
+  --color-text-muted: #555555;
   --color-text-subtle: #6B6B69;
   --color-text-disabled: #A09F9D;
   --color-text-inverse: #FCFCFC;
@@ -19,12 +21,14 @@
   --color-state-error: #C62836;
   --font-heading: 'Satoshi', system-ui, sans-serif;
   --font-body: 'Satoshi', system-ui, sans-serif;
+  --text-body-xs: 12px;
   --text-body-s: 14px;
   --text-control: 15px;
   --text-body-m: 16px;
   --text-body-m-mobile: 16px;
   --text-header-m: 24px;
   --text-header-l-mobile: 28px;
+  --font-weight-body-regular: 400;
   --font-weight-body-s: 500;
   --font-weight-body-m: 500;
   --font-weight-button-l: 500;
@@ -32,14 +36,16 @@
   --font-weight-header-l: 500;
   --tracking-header-m: -0.01em;
   --tracking-header-l: -0.02em;
+  --leading-body-xs: 16px;
   --leading-body-s: 20px;
   --leading-button-l: 20px;
   --leading-body-m: 22px;
   --leading-header-m: 32px;
   --leading-header-l-mobile: 34px;
   --opacity-60: 60%;
-  --container-panel: 440px;
-  --container-app: 848px;
+  --opacity-80: 80%;
+  --container-calendar: 384px;
+  --container-card: 802px;
   --container-side: 320px;
   --container-card-height: 720px;
   --spacing-3xs: 2px;
@@ -55,11 +61,13 @@
   --spacing-xl: 32px;
   --spacing-avatar-m: 32px;
   --spacing-avatar-l: 40px;
+  --spacing-header: 40px;
   --spacing-2xl: 48px;
   --spacing-day: 56px;
   --spacing-3xl: 64px;
   --spacing-4xl: 96px;
   --spacing-5xl: 128px;
+  --radius-switch: 6px;
   --radius-s: 8px;
   --radius-m: 12px;
   --radius-xl: 20px;

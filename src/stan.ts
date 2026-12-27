@@ -49,6 +49,7 @@ export interface Stan {
   dni: number[]
   pora: string | null
   uwagi: string
+  rozpoznane: boolean
 }
 
 export const ZE_ZGLOSZENIA: Kontakt = {
@@ -61,11 +62,11 @@ export const ZE_ZGLOSZENIA: Kontakt = {
 }
 export const PUSTY_KONTAKT: Kontakt = { imie: '', firma: '', telefon: '', email: '', strona: '', cel: '' }
 
-export const TEMATY = ['Co jest potrzebne, a co może poczekać', 'Budżet i podział na etapy', 'Kiedy możemy zacząć']
+export const TEMATY = ['Co jest potrzebne, a co może poczekać', 'Budżet i podział na etapy', 'Kiedy możemy zacząć', 'Ustalimy w rozmowie']
 export const POWODY = ['Zmieniły się priorytety', 'Wybraliśmy inne rozwiązanie', 'Budżet', 'Inny powód']
 export const PORY = ['9 do 12', '12 do 14', 'Po 15']
 export const LINK_MEET = 'meet.google.com/rkx-pqmt-zwa'
-export const MOJ_NUMER = '[Twój numer]'
+export const MOJ_NUMER: string = ''
 
 export const poczatek = (znaZgloszenie = true): Stan => ({
   ekran: 'termin',
@@ -92,6 +93,7 @@ export const poczatek = (znaZgloszenie = true): Stan => ({
   dni: [],
   pora: null,
   uwagi: '',
+  rozpoznane: false,
 })
 
 const WTOREK: Termin = { data: '2026-12-15', godzina: '14:30' }
@@ -122,6 +124,7 @@ export const POKAZY: { grupa: string; stany: { nazwa: string; stan: () => Stan }
       { nazwa: '2C Osoba dodana', stan: () => zData(true, { ekran: 'dane', forma: 'meet', osoba: MAREK }) },
       { nazwa: '2D Błędy w polach', stan: () => zData(false, { ekran: 'dane', sprawdzone: true, kontakt: { ...PUSTY_KONTAKT, telefon: '+48 601 23', email: 'anna@firma.pl' } }) },
       { nazwa: '2E Brak połączenia', stan: () => zData(true, { ekran: 'dane', blad: true }) },
+      { nazwa: '2H Zgłoszenie rozpoznane', stan: () => zData(false, { ekran: 'dane', rozpoznane: true, kontakt: { ...PUSTY_KONTAKT, telefon: ZE_ZGLOSZENIA.telefon, email: ZE_ZGLOSZENIA.email } }) },
     ],
   },
   {
@@ -157,14 +160,19 @@ export function zapisz(s: Stan) {
   }
 }
 
+const cyfry = (v: string) => v.replace(/\D/g, '')
+
+export const pasujeZgloszenie = (k: Kontakt) =>
+  k.email.trim().toLowerCase() === ZE_ZGLOSZENIA.email && cyfry(k.telefon).slice(-9) === cyfry(ZE_ZGLOSZENIA.telefon).slice(-9)
+
 export const poprawnyEmail = (v: string) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim())
 
-export function bledyKontaktu(k: Kontakt, forma: Forma) {
-  const cyfry = k.telefon.replace(/\D/g, '').length
+export function bledyKontaktu(k: Kontakt, forma: Forma, zImieniem = true) {
+  const ile = cyfry(k.telefon).length
   const b: Partial<Record<'imie' | 'telefon' | 'email', string>> = {}
-  if (!k.imie.trim()) b.imie = 'Wpisz imię i nazwisko'
-  if (!cyfry && forma === 'telefon') b.telefon = 'Wpisz numer telefonu'
-  else if (cyfry && cyfry < 9) b.telefon = 'Numer jest za krótki'
+  if (zImieniem && !k.imie.trim()) b.imie = 'Wpisz imię i nazwisko'
+  if (!ile && forma === 'telefon') b.telefon = 'Wpisz numer telefonu'
+  else if (ile && ile < 9) b.telefon = 'Numer jest za krótki'
   if (!k.email.trim()) b.email = 'Wpisz e-mail służbowy'
   else if (!poprawnyEmail(k.email)) b.email = 'Popraw adres e-mail'
   return b
