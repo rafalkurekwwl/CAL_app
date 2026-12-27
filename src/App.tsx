@@ -1,235 +1,122 @@
-import { useEffect, useRef, useState } from 'react'
-import { DIAGNOZA_CODE, FIRST_MONTH, PROJECT, Scenario, pad } from './data'
-import { Booking, Draft, Mail, MailKind, Screen, initialDraft } from './state'
-import Termin from './screens/Termin'
-import Dane from './screens/Dane'
-import Potwierdzenie from './screens/Potwierdzenie'
-import Zmiana from './screens/Zmiana'
-import Skrzynka from './screens/Skrzynka'
-import { LinkWyslany, LinkWygasl, Odwolano } from './screens/Stany'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { Ekran, Stan, poczatek, wczytaj, zapisz } from './stan'
+import { Testy } from './Testy'
+import { Termin } from './ekrany/Termin'
+import { InnaGodzina, Wyslana } from './ekrany/Propozycja'
+import { Dane, Popraw, Zajety } from './ekrany/Dane'
+import { DzienRozmowy, Gotowe, Odwolaj, Odwolana } from './ekrany/Rezerwacja'
 
-const now = () => {
-  const d = new Date()
-  return `dziś, ${pad(d.getHours())}:${pad(d.getMinutes())}`
+export interface EkranProps {
+  s: Stan
+  zmien: (z: Partial<Stan>) => void
+  idz: (e: Ekran, z?: Partial<Stan>) => void
+  wyslij: (gotowe: () => void) => void
+  czeka: boolean
 }
 
+const EKRANY: Ekran[] = ['termin', 'inna', 'wyslana', 'dane', 'popraw', 'zajety', 'gotowe', 'przeloz', 'odwolaj', 'odwolana', 'dzien']
+const PO_REZERWACJI: Ekran[] = ['gotowe', 'przeloz', 'odwolaj', 'odwolana', 'dzien']
+
+function dozwolony(e: Ekran, s: Stan): Ekran {
+  if (s.ekran === 'odwolana' && s.rezerwacja) return 'odwolana'
+  if (s.rezerwacja) return PO_REZERWACJI.includes(e) && e !== 'odwolana' ? e : e === 'popraw' ? e : 'gotowe'
+  if (PO_REZERWACJI.includes(e)) return 'termin'
+  if (e === 'wyslana' || e === 'zajety') return s.ekran === e ? e : 'termin'
+  if ((e === 'dane' || e === 'popraw') && !(s.data && s.godzina)) return 'termin'
+  return e
+}
+
+const zAdresu = () => EKRANY.find((e) => `#${e}` === window.location.hash)
+const nowyUid = () => `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`
+
 export default function App() {
-  const [screen, setScreen] = useState<Screen>('termin')
-  const [back, setBack] = useState<Screen>('termin')
-  const [draft, setDraft] = useState<Draft>(initialDraft)
-  const [booking, setBooking] = useState<Booking | null>(null)
-  const [mails, setMails] = useState<Mail[]>([])
-  const [focusMail, setFocusMail] = useState<number | null>(null)
-  const [scenario, setScenario] = useState<Scenario>({ decemberFull: false, raceOnConfirm: false, linkExpired: false })
-  const [raceUsed, setRaceUsed] = useState(false)
-  const [banner, setBanner] = useState<string | null>(null)
-  const [zmianaTab, setZmianaTab] = useState<'przeloz' | 'odwolaj'>('przeloz')
-  const [toast, setToast] = useState<string | null>(null)
-  const [testerOpen, setTesterOpen] = useState(() => window.innerWidth > 900)
+  const [s, setS] = useState<Stan>(() => {
+    const zapis = wczytaj()
+    return { ...zapis, ekran: dozwolony(zAdresu() ?? zapis.ekran, zapis), menu: false }
+  })
+  const [czeka, setCzeka] = useState(false)
+  const [pokaz, setPokaz] = useState(0)
+  const zegar = useRef(0)
+  const biezacy = useRef(s)
+  biezacy.current = s
 
+  const zmien = useCallback((z: Partial<Stan>) => setS((p) => ({ ...p, blad: false, ...z })), [])
+  const idz = useCallback((ekran: Ekran, z: Partial<Stan> = {}) => setS((p) => ({ ...p, blad: false, sprawdzone: false, menu: false, ...z, ekran })), [])
+
+  useEffect(() => zapisz(s), [s])
   useEffect(() => {
-    if (!toast) return
-    const t = setTimeout(() => setToast(null), 2400)
-    return () => clearTimeout(t)
-  }, [toast])
-
-  const [shown, setShown] = useState<Screen>('termin')
-  const [phase, setPhase] = useState<'in' | 'out'>('in')
-  const lastBooking = useRef<Booking | null>(null)
-  if (booking) lastBooking.current = booking
-  const view = booking ?? lastBooking.current
-
+    if (zAdresu() === s.ekran) return
+    if (window.location.hash) window.location.hash = s.ekran
+    else window.history.replaceState(null, '', `#${s.ekran}`)
+  }, [s.ekran])
   useEffect(() => {
-    if (screen === shown) return
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      setShown(screen)
-      window.scrollTo({ top: 0 })
-      return
+    const zmianaAdresu = () => {
+      const cel = zAdresu()
+      const p = biezacy.current
+      if (!cel || cel === p.ekran) return
+      const ekran = dozwolony(cel, p)
+      clearTimeout(zegar.current)
+      setCzeka(false)
+      if (ekran !== cel) window.history.replaceState(null, '', `#${ekran}`)
+      setS({ ...p, ekran, blad: false, sprawdzone: false, menu: false })
     }
-    setPhase('out')
-    const t = setTimeout(() => {
-      setShown(screen)
-      setPhase('in')
-      window.scrollTo({ top: 0 })
-    }, 280)
-    return () => clearTimeout(t)
-  }, [screen, shown])
+    window.addEventListener('hashchange', zmianaAdresu)
+    return () => window.removeEventListener('hashchange', zmianaAdresu)
+  }, [])
 
-  const update = (patch: Partial<Draft>) => setDraft((d) => ({ ...d, ...patch }))
-  const notify = (msg: string) => setToast(msg)
+  const wyslij = (gotowe: () => void) => {
+    setCzeka(true)
+    setS((p) => ({ ...p, blad: false }))
+    zegar.current = window.setTimeout(() => {
+      setCzeka(false)
+      if (biezacy.current.brakSieci) setS((p) => ({ ...p, brakSieci: false, blad: true }))
+      else gotowe()
+    }, 600)
+  }
 
-  const addMails = (items: { kind: MailKind; booking: Booking | null; to: string; previous?: { date: Date; time: string } }[]) => {
-    setMails((list) => {
-      const base = list.length ? list[list.length - 1].id : 0
-      return [...list, ...items.map((it, i) => ({ id: base + i + 1, sentAt: it.kind === 'przypomnienie' ? 'zaplanowany' : now(), ...it }))]
+  const zarezerwuj = (data: string | null, godzina: string | null) =>
+    setS((p) => {
+      if (!data || !godzina) return p
+      const wspolne = { ...p, data, godzina, blad: false, sprawdzone: false, menu: false }
+      if (p.ktosZajmie) return { ...wspolne, ktosZajmie: false, ekran: 'zajety', dodatkowe: [...p.dodatkowe, { data, godzina }] }
+      const r = p.rezerwacja
+      return {
+        ...wspolne,
+        ekran: 'gotowe',
+        przelozony: !!r,
+        rezerwacja: r ? { ...r, data, godzina, wersja: r.wersja + 1 } : { data, godzina, forma: p.forma, osoba: p.forma === 'meet' ? p.osoba : null, uid: nowyUid(), wersja: 0 },
+      }
     })
-  }
+  const umow = () => zarezerwuj(biezacy.current.data, biezacy.current.godzina)
 
-  const openInbox = (id: number | null = null) => {
-    setFocusMail(id)
-    if (screen !== 'skrzynka') setBack(screen)
-    setScreen('skrzynka')
-  }
-
-  const toggle = (key: keyof Scenario) => {
-    setScenario((s) => ({ ...s, [key]: !s[key] }))
-    if (key === 'raceOnConfirm') setRaceUsed(false)
-    if (key === 'decemberFull') update({ month: FIRST_MONTH, date: null, time: null })
-  }
-
-  const reset = () => {
-    setScreen('termin')
-    setDraft(initialDraft())
-    setBooking(null)
-    setMails([])
-    setRaceUsed(false)
-    setBanner(null)
-    notify('Wszystko od nowa')
-  }
-
-  const fromTermin = () => {
-    if (draft.type === 'oferta') {
-      addMails([{ kind: 'link', booking: null, to: draft.offerEmail }])
-      setScreen('link')
-      return
-    }
-    setScreen('dane')
-  }
-
-  const linkClicked = () => {
-    setScreen(scenario.linkExpired ? 'link-wygasl' : 'dane')
-  }
-
-  const confirm = () => {
-    if (!draft.date || !draft.time) return
-    const email = draft.type === 'wstepna' ? draft.wstepna.email : draft.type === 'oferta' ? draft.offerEmail : PROJECT.email
-    const name = draft.type === 'wstepna' ? draft.wstepna.name : 'Anna Nowak'
-    const b: Booking = { type: draft.type, date: draft.date, time: draft.time, email, name }
-    setBooking(b)
-    setBanner(null)
-    addMails([
-      { kind: 'potwierdzenie', booking: b, to: email },
-      { kind: 'przypomnienie', booking: b, to: email },
-    ])
-    setScreen('potwierdzenie')
-  }
-
-  const dropReminders = () => setMails((list) => list.filter((m) => m.kind !== 'przypomnienie'))
-
-  const reschedule = (date: Date, time: string) => {
-    if (!booking) return
-    dropReminders()
-    const b: Booking = { ...booking, date, time }
-    addMails([
-      { kind: 'przelozenie', booking: b, to: b.email, previous: { date: booking.date, time: booking.time } },
-      { kind: 'przypomnienie', booking: b, to: b.email },
-    ])
-    setBooking(b)
-    setBanner('Termin przełożony')
-    setScreen('potwierdzenie')
-  }
-
-  const cancel = () => {
-    if (!booking) return
-    dropReminders()
-    addMails([{ kind: 'odwolanie', booking: { ...booking }, to: booking.email }])
-    setBooking(null)
-    setScreen('odwolano')
-  }
-
-  const startNew = () => {
-    update({ time: null })
-    setScreen('termin')
-  }
-
-  const goChange = (tab: 'przeloz' | 'odwolaj') => {
-    if (!booking) {
-      notify('Ta rozmowa jest już odwołana')
-      return
-    }
-    setZmianaTab(tab)
-    setScreen('zmiana')
-  }
+  const wspolne: EkranProps = { s, zmien, idz, wyslij, czeka }
+  const nowy = () => setS((p) => ({ ...poczatek(p.znaZgloszenie), kontakt: p.kontakt, temat: p.temat, forma: p.forma, osoba: p.osoba, grudzienPelny: p.grudzienPelny }))
 
   return (
     <>
-      <main className={`page${shown === 'skrzynka' ? ' page-top' : ''}`}>
-        <div key={shown} className={`stage stage-${phase}`}>
-        {shown === 'termin' && <Termin draft={draft} update={update} scenario={scenario} onNext={fromTermin} notify={notify} />}
-        {shown === 'link' && (
-          <LinkWyslany email={draft.offerEmail} notify={notify} onChangeEmail={() => setScreen('termin')} onOpenMail={() => openInbox(mails.filter((m) => m.kind === 'link').at(-1)?.id ?? null)} />
-        )}
-        {shown === 'link-wygasl' && (
-          <LinkWygasl
-            email={draft.offerEmail}
-            onResend={() => { addMails([{ kind: 'link', booking: null, to: draft.offerEmail }]); setScenario((s) => ({ ...s, linkExpired: false })); setScreen('link') }}
-            onWstepna={() => { update({ type: 'wstepna', time: null }); setScreen('termin') }}
-          />
-        )}
-        {shown === 'dane' && (
-          <Dane
-            draft={draft}
-            update={update}
-            scenario={scenario}
-            raceArmed={scenario.raceOnConfirm && !raceUsed}
-            onRaceUsed={() => setRaceUsed(true)}
-            onBack={() => setScreen('termin')}
-            onConfirm={confirm}
-          />
-        )}
-        {shown === 'potwierdzenie' && view && <Potwierdzenie booking={view} banner={banner} onChange={goChange} notify={notify} />}
-        {shown === 'zmiana' && view && (
-          <Zmiana key={`${view.date.getTime()}-${view.time}-${zmianaTab}`} booking={view} scenario={scenario} initialTab={zmianaTab} onReschedule={reschedule} onCancel={cancel} onBack={() => setScreen('potwierdzenie')} />
-        )}
-        {shown === 'odwolano' && <Odwolano onNew={startNew} />}
-        {shown === 'skrzynka' && (
-          <Skrzynka
-            key={focusMail ?? 'all'}
-            mails={mails}
-            initialId={focusMail}
-            onClose={() => setScreen(back)}
-            onLink={linkClicked}
-            onChange={goChange}
-            onNew={startNew}
-          />
-        )}
-        </div>
-      </main>
-
-      {toast && <div className="toast t-button-m" role="status">{toast}</div>}
-
-      <aside className={`tester${testerOpen ? '' : ' is-closed'}`} aria-label="Panel testów">
-        <div className="tester-head">
-          <span className="t-header-xs">Panel testów</span>
-          <button type="button" className="t-body-xs c-subtle" onClick={() => setTesterOpen(!testerOpen)}>{testerOpen ? 'Zwiń' : 'Rozwiń'}</button>
-        </div>
-        {testerOpen && (
-          <>
-            <Toggle on={scenario.decemberFull} onClick={() => toggle('decemberFull')} label="Grudzień pełny" hint="Pusty miesiąc, najbliższy wolny w styczniu" />
-            <Toggle on={scenario.raceOnConfirm} onClick={() => toggle('raceOnConfirm')} label="Wyścig o termin" hint="Ktoś zajmie termin przy potwierdzeniu" />
-            <Toggle on={scenario.linkExpired} onClick={() => toggle('linkExpired')} label="Link z maila wygasł" hint="Dotyczy rozmowy o ofercie" />
-            <span className="t-body-xs c-subtle">
-              Kod Diagnozy: <span className="kbd">{DIAGNOZA_CODE}</span>. Dzień pełny: 17 grudnia.
-            </span>
-            <div className="tester-row">
-              <button type="button" className="tester-btn t-button-s" onClick={() => openInbox()}>Skrzynka klienta ({mails.length})</button>
-              <button type="button" className="tester-btn t-button-s" onClick={reset}>Od nowa</button>
-            </div>
-          </>
-        )}
-      </aside>
+      <div key={pokaz}>
+        {s.ekran === 'termin' && <Termin key="termin" {...wspolne} />}
+        {s.ekran === 'przeloz' && <Termin key="przeloz" {...wspolne} przeloz={umow} />}
+        {s.ekran === 'inna' && <InnaGodzina {...wspolne} />}
+        {s.ekran === 'wyslana' && <Wyslana {...wspolne} />}
+        {s.ekran === 'dane' && <Dane {...wspolne} umow={umow} />}
+        {s.ekran === 'popraw' && <Popraw {...wspolne} />}
+        {s.ekran === 'zajety' && <Zajety {...wspolne} umow={zarezerwuj} />}
+        {s.ekran === 'gotowe' && <Gotowe {...wspolne} />}
+        {s.ekran === 'odwolaj' && <Odwolaj {...wspolne} odwolaj={() => idz('odwolana')} />}
+        {s.ekran === 'odwolana' && <Odwolana {...wspolne} nowy={nowy} />}
+        {s.ekran === 'dzien' && <DzienRozmowy {...wspolne} />}
+      </div>
+      <Testy
+        s={s}
+        zmien={zmien}
+        ustaw={(stan) => {
+          clearTimeout(zegar.current)
+          setCzeka(false)
+          setS(stan)
+          setPokaz((n) => n + 1)
+        }}
+      />
     </>
-  )
-}
-
-function Toggle({ on, onClick, label, hint }: { on: boolean; onClick: () => void; label: string; hint: string }) {
-  return (
-    <button type="button" className="toggle" onClick={onClick} role="switch" aria-checked={on}>
-      <span style={{ display: 'flex', flexDirection: 'column' }}>
-        <span className="t-button-s">{label}</span>
-        <span className="t-body-xs c-subtle">{hint}</span>
-      </span>
-      <span className={`switch${on ? ' is-on' : ''}`} />
-    </button>
   )
 }
