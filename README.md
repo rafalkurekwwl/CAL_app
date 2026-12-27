@@ -1,6 +1,6 @@
 # Rozmowy: klikalny prototyp V2
 
-Strona rezerwacji rozmowy wstępnej według plansz V2 z Paper (kopia z 27 grudnia, `01MAW56ZR109E5F0BAFBBJ2QJC`). Dane są przykładowe, nic nie trafia do Hub, Notion ani na pocztę.
+Strona rezerwacji rozmowy wstępnej według plansz V2 z Paper (APP_CAL, `01MAWSPXE7VXF5XZG5QN7ASCJ0`). Dane są przykładowe, nic nie trafia do Hub, Notion ani na pocztę.
 
 ## Uruchomienie
 
@@ -23,11 +23,11 @@ Na telefonie w tej samej sieci Wi-Fi: `npm run dev -- --host`, potem adres Netwo
 
 ## Panel testów
 
-Przycisk Testy otwiera listę wszystkich stanów (1A do 3F, w tym 2H) i trzy sytuacje: ktoś zajmie termin, brak połączenia, grudzień pełny. Dwie pierwsze działają raz i same się wyłączają.
+Przycisk Testy otwiera listę wszystkich stanów (1A do 3F, w tym 2H i 2I) i trzy sytuacje: ktoś zajmie termin, brak połączenia, grudzień pełny. Dwie pierwsze działają raz i same się wyłączają.
 
 ## Rozpoznanie zgłoszenia
 
-Na ekranie „Z kim rozmawiam?” pasujący e-mail i telefon skracają formularz. W prototypie działa na danych `anna@fabrykanaturalna.pl` i `601 234 567`. Docelowo Hub odpowiada wyłącznie tak albo nie, wymaga obu pól i ma limit prób.
+Na ekranie „Zanim porozmawiamy” pasujący e-mail i telefon skracają formularz. W prototypie działa na danych `anna@fabrykanaturalna.pl` i `601 234 567`. Docelowo Hub odpowiada wyłącznie tak albo nie, wymaga obu pól i ma limit prób.
 
 ## Numer telefonu
 

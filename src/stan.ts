@@ -50,6 +50,7 @@ export interface Stan {
   pora: string | null
   uwagi: string
   rozpoznane: boolean
+  sklania: string | null
 }
 
 export const ZE_ZGLOSZENIA: Kontakt = {
@@ -63,6 +64,8 @@ export const ZE_ZGLOSZENIA: Kontakt = {
 export const PUSTY_KONTAKT: Kontakt = { imie: '', firma: '', telefon: '', email: '', strona: '', cel: '' }
 
 export const TEMATY = ['Co jest potrzebne, a co może poczekać', 'Budżet i podział na etapy', 'Kiedy możemy zacząć', 'Ustalimy w rozmowie']
+export const COS_INNEGO = 'Coś innego'
+export const SKLANIA = ['Klienci porównują nas ceną, choć oferujemy więcej', 'Strona działa, ale nie przynosi zapytań', 'Firma urosła, a marka została w tyle', 'Trudno nas odróżnić od konkurencji', COS_INNEGO]
 export const POWODY = ['Zmieniły się priorytety', 'Wybraliśmy inne rozwiązanie', 'Budżet', 'Inny powód']
 export const PORY = ['9 do 12', '12 do 14', 'Po 15']
 export const LINK_MEET = 'meet.google.com/rkx-pqmt-zwa'
@@ -94,6 +97,7 @@ export const poczatek = (znaZgloszenie = true): Stan => ({
   pora: null,
   uwagi: '',
   rozpoznane: false,
+  sklania: null,
 })
 
 const WTOREK: Termin = { data: '2026-12-15', godzina: '14:30' }
@@ -119,12 +123,13 @@ export const POKAZY: { grupa: string; stany: { nazwa: string; stan: () => Stan }
       { nazwa: '2 Zna zgłoszenie', stan: () => zData(true, { ekran: 'dane' }) },
       { nazwa: '2 Google Meet', stan: () => zData(true, { ekran: 'dane', forma: 'meet' }) },
       { nazwa: '2 Bez zgłoszenia', stan: () => zData(false, { ekran: 'dane' }) },
+      { nazwa: '2I Coś innego', stan: () => zData(false, { ekran: 'dane', sklania: COS_INNEGO, kontakt: { ...PUSTY_KONTAKT, imie: 'Anna Nowak', telefon: '+48 601 234 567', email: 'anna@firma.pl' } }) },
       { nazwa: '2A Termin zajęty', stan: () => zData(true, { ekran: 'zajety', dodatkowe: [WTOREK] }) },
       { nazwa: '2B Dodawanie osoby', stan: () => zData(true, { ekran: 'dane', forma: 'meet', dodaje: true, nowaOsoba: { imie: MAREK.imie, email: '' } }) },
       { nazwa: '2C Osoba dodana', stan: () => zData(true, { ekran: 'dane', forma: 'meet', osoba: MAREK }) },
       { nazwa: '2D Błędy w polach', stan: () => zData(false, { ekran: 'dane', sprawdzone: true, kontakt: { ...PUSTY_KONTAKT, telefon: '+48 601 23', email: 'anna@firma.pl' } }) },
       { nazwa: '2E Brak połączenia', stan: () => zData(true, { ekran: 'dane', blad: true }) },
-      { nazwa: '2H Zgłoszenie rozpoznane', stan: () => zData(false, { ekran: 'dane', rozpoznane: true, kontakt: { ...PUSTY_KONTAKT, telefon: ZE_ZGLOSZENIA.telefon, email: ZE_ZGLOSZENIA.email } }) },
+      { nazwa: '2H Zgłoszenie rozpoznane', stan: () => zData(false, { ekran: 'dane', sklania: SKLANIA[0], rozpoznane: true, kontakt: { ...PUSTY_KONTAKT, telefon: ZE_ZGLOSZENIA.telefon, email: ZE_ZGLOSZENIA.email } }) },
     ],
   },
   {

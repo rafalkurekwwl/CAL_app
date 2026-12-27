@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { dataKrotka, dataPelna, plusDni, zakres } from '../daty'
-import { Akcja, Fakty, Potwierdzone, Rozwijane, Uklad } from '../ui'
+import { Akcja, Fakty, Kropki, Potwierdzone, Uklad } from '../ui'
 import { LINK_MEET, MOJ_NUMER, POWODY } from '../stan'
 import { linkGoogle, linkOutlook, pobierzIcs } from '../kalendarz'
 import { EkranProps } from '../App'
@@ -88,13 +88,13 @@ export function Gotowe({ s, zmien, idz }: EkranProps) {
     >
       <div className="ramka wierszami">
         <div className="wiersz tylko-tel">
-          <div className="kolumna odstep-3xs"><span className="podpowiedz">{dataPelna(r.data)}</span><span className="wartosc">{zakres(r.godzina)}</span></div>
+          <div className="kolumna odstep-3xs"><span className="podpowiedz">{dataPelna(r.data)}</span><span className="tekst-m">{zakres(r.godzina)}</span></div>
           <Potwierdzone rozmiar={24} />
         </div>
         <div className="wiersz pierwszy">
           <div className="kolumna odstep-3xs">
             <span className="podpowiedz">{meet ? 'Link do rozmowy' : 'Zadzwonię na numer'}</span>
-            <span className="wartosc">{meet ? LINK_MEET : k.telefon}</span>
+            <span className="tekst-m">{meet ? LINK_MEET : k.telefon}</span>
           </div>
           {meet ? (
             <button type="button" className="maly" onClick={() => kopiuj(`https://${LINK_MEET}`)}>{skopiowano ? 'Skopiowano' : 'Kopiuj'}</button>
@@ -108,7 +108,7 @@ export function Gotowe({ s, zmien, idz }: EkranProps) {
         {kroki.map(([n, o], i) => (
           <div key={n} className="krok">
             <span className="numer">{i + 1}</span>
-            <div className="kolumna"><span className="tekst-c">{n}</span><span className="drobny jasny">{o}</span></div>
+            <div className="kolumna"><span className="tekst-c zbity">{n}</span><span className="drobny jasny">{o}</span></div>
           </div>
         ))}
       </div>
@@ -123,7 +123,7 @@ export function Odwolaj({ s, zmien, idz, wyslij, czeka, odwolaj }: EkranProps & 
     <Uklad
       id="odwolaj"
       tytul="Odwołać rozmowę?"
-      opis={`${dataPelna(r.data)}, ${r.godzina}`}
+      opisTel={`${dataPelna(r.data)}, ${r.godzina}`}
       wstecz={{ nazwa: 'Zostaw', onClick: () => idz('gotowe') }}
       stopka="Powód możesz pominąć"
       panel={<Fakty termin={r} forma={r.forma} osoba={r.osoba} status="potwierdzony" />}
@@ -133,10 +133,7 @@ export function Odwolaj({ s, zmien, idz, wyslij, czeka, odwolaj }: EkranProps & 
         <div className="kolumna"><span className="tekst-c">Pasuje inny dzień?</span><span className="drobny">Twoje odpowiedzi zostają</span></div>
         <button type="button" className="maly" onClick={() => idz('przeloz', { data: null, godzina: null, miesiac: r.data.slice(0, 7) })}>Przełóż</button>
       </div>
-      <div className="kolumna odstep-xs">
-        <span>Co się zmieniło? (opcjonalnie)</span>
-        <Rozwijane nazwa="Wybierz powód" opcje={POWODY} wybrana={s.powod} onWybor={(powod) => zmien({ powod })} />
-      </div>
+      <Kropki pytanie="Co się zmieniło? (opcjonalnie)" opcje={POWODY} wybrana={s.powod} onWybor={(powod) => zmien({ powod })} />
     </Uklad>
   )
 }
@@ -177,8 +174,8 @@ export function DzienRozmowy({ s }: EkranProps) {
       }
     >
       <div className="ramka wierszami">
-        <div className="kolumna odstep-3xs"><span className="podpowiedz">{meet ? 'Link do rozmowy' : 'Zadzwonię na numer'}</span><span className="wartosc">{meet ? LINK_MEET : s.kontakt.telefon}</span></div>
-        {MOJ_NUMER && <div className="kolumna odstep-3xs"><span className="podpowiedz">Mój numer</span><span className="wartosc">{MOJ_NUMER}</span></div>}
+        <div className="kolumna odstep-3xs"><span className="podpowiedz">{meet ? 'Link do rozmowy' : 'Zadzwonię na numer'}</span><span className="tekst-m">{meet ? LINK_MEET : s.kontakt.telefon}</span></div>
+        {MOJ_NUMER && <div className="kolumna odstep-3xs"><span className="podpowiedz">Mój numer</span><span className="tekst-m">{MOJ_NUMER}</span></div>}
       </div>
     </Uklad>
   )

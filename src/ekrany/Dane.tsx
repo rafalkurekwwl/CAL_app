@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react'
 import { dataPelna, dzienBiernik, zakres } from '../daty'
-import { Akcja, Fakty, Pole, Potwierdzone, Rozwijane, Segment, Uklad, Wybor, pokazBlad } from '../ui'
+import { Akcja, Fakty, Kropki, PolaKontaktu, Potwierdzone, Segment, Tabela, Uklad, Wybor, pokazBlad } from '../ui'
 import { DZIS, najblizsze } from '../terminy'
-import { Forma, Kontakt, TEMATY, bledyKontaktu, pasujeZgloszenie, poprawnyEmail } from '../stan'
+import { COS_INNEGO, Forma, SKLANIA, TEMATY, bledyKontaktu, pasujeZgloszenie, poprawnyEmail } from '../stan'
 import { EkranProps } from '../App'
 
 const ILE = ['', 'jedno pole', 'dwa pola', 'trzy pola']
@@ -63,9 +63,7 @@ function DrugaOsoba({ s, zmien, dodaj }: Pick<EkranProps, 's' | 'zmien'> & { dod
       onSubmit={(e) => { e.preventDefault(); dodaj() }}
       onKeyDown={(e) => e.key === 'Escape' && zmien({ dodaje: false, sprawdzone: false })}
     >
-      <span className={zleImie || zlyEmail ? 'kolor-blad' : undefined}>
-        {zleImie ? 'Wpisz imię i nazwisko tej osoby' : zlyEmail ? 'Wpisz poprawny e-mail tej osoby' : 'Kto jeszcze decyduje? Dostanie zaproszenie'}
-      </span>
+      {(zleImie || zlyEmail) && <span className="kolor-blad">{zleImie ? 'Wpisz imię i nazwisko tej osoby' : 'Wpisz poprawny e-mail tej osoby'}</span>}
       <div className="nowa-osoba">
         <input id="osoba-imie" className={`wejscie${zleImie ? ' zle' : ''}`} aria-label="Imię i nazwisko drugiej osoby" placeholder="Imię i nazwisko" value={o.imie} onChange={(e) => zmien({ nowaOsoba: { ...o, imie: e.target.value } })} />
         <input id="osoba-email" className={`wejscie${zlyEmail ? ' zle' : ''}`} aria-label="E-mail drugiej osoby" type="email" placeholder="E-mail" value={o.email} onChange={(e) => zmien({ nowaOsoba: { ...o, email: e.target.value } })} />
@@ -74,31 +72,6 @@ function DrugaOsoba({ s, zmien, dodaj }: Pick<EkranProps, 's' | 'zmien'> & { dod
     </form>
   )
 }
-
-interface PolaProps {
-  k: Kontakt
-  bledy: ReturnType<typeof bledyKontaktu>
-  onZmiana: (k: Kontakt) => void
-  telefonOpcjonalny: boolean
-  skrocone?: boolean
-}
-
-function PolaKontaktu({ k, bledy, onZmiana, telefonOpcjonalny, skrocone }: PolaProps) {
-  return (
-    <>
-      <Pole id="email" etykieta="E-mail służbowy" typ="email" auto="email" przyklad="imie@firma.pl" wartosc={k.email} blad={bledy.email} onZmiana={(email) => onZmiana({ ...k, email })} />
-      <Pole id="telefon" etykieta={telefonOpcjonalny ? 'Telefon (opcjonalnie)' : 'Telefon'} typ="tel" auto="tel" przyklad="+48" wartosc={k.telefon} blad={bledy.telefon} onZmiana={(telefon) => onZmiana({ ...k, telefon })} />
-      {!skrocone && (
-        <>
-          <Pole id="imie" etykieta="Imię i nazwisko" auto="name" przyklad="Imię i nazwisko" wartosc={k.imie} blad={bledy.imie} onZmiana={(imie) => onZmiana({ ...k, imie })} />
-          <Pole id="strona" etykieta="Strona (opcjonalnie)" typ="url" auto="url" przyklad="firma.pl" wartosc={k.strona} onZmiana={(strona) => onZmiana({ ...k, strona })} />
-        </>
-      )}
-    </>
-  )
-}
-
-const Temat = ({ s, zmien }: Pick<EkranProps, 's' | 'zmien'>) => <Rozwijane nazwa="Wybierz temat" opcje={TEMATY} wybrana={s.temat} onWybor={(temat) => zmien({ temat })} />
 
 export function Dane({ s, zmien, idz, wyslij, czeka, umow }: EkranProps & { umow: () => void }) {
   const pasuje = !s.znaZgloszenie && pasujeZgloszenie(s.kontakt)
@@ -144,19 +117,16 @@ export function Dane({ s, zmien, idz, wyslij, czeka, umow }: EkranProps & { umow
 
   if (s.znaZgloszenie) {
     const k = s.kontakt
+    const popraw = <>Coś się nie zgadza? <button type="button" className="link" onClick={() => idz('popraw')}>Popraw dane</button></>
     return (
-      <Uklad {...wspolne} nazwaKroku="Przygotowanie" tytul="Od czego zaczniemy?" opis="Znam Twoje zgłoszenie. Sprawdź dane." stopka="Pytania możesz pominąć"
-        dol={<><DrugaOsoba s={s} zmien={zmien} dodaj={dodaj} /><Akcja nazwa="Umawiam rozmowę" czeka={czeka} blad={s.blad && BRAK} onClick={dalej} /></>}
+      <Uklad {...wspolne} nazwaKroku="Przygotowanie" tytul="Od czego zaczniemy?" opis="Znam Twoje zgłoszenie. Sprawdź dane." stopka={popraw}
+        dol={<><DrugaOsoba s={s} zmien={zmien} dodaj={dodaj} /><Akcja nazwa="Umawiam rozmowę" czeka={czeka} blad={s.blad && BRAK} onClick={dalej} prawo={popraw} /></>}
       >
-        <div className="ramka wiersz">
-          <div className="kolumna">
-            <span className="tekst-c">{k.imie}<span className="tylko-komp">{k.firma && `, ${k.firma}`}</span></span>
-            <span className="drobny">{k.telefon}<span className="tylko-komp">, {k.email}</span></span>
-          </div>
-          <button type="button" className="maly" onClick={() => idz('popraw')}>Popraw</button>
+        <Tabela wiersze={[['Imię i nazwisko', k.imie], ...(k.firma ? [['Firma', k.firma] as [string, string]] : []), ['Telefon', k.telefon], ['E-mail', k.email]]} />
+        <div className={`kolumna ${s.forma === 'meet' ? 'odstep-l' : 'odstep-xl'}`}>
+          <FormaRozmowy s={s} zmien={zmien} />
+          <Kropki pytanie="Wybierz temat rozmowy (opcjonalnie)" opcje={TEMATY} wybrana={s.temat} onWybor={(temat) => zmien({ temat })} />
         </div>
-        <FormaRozmowy s={s} zmien={zmien} />
-        <Temat s={s} zmien={zmien} />
       </Uklad>
     )
   }
@@ -165,23 +135,27 @@ export function Dane({ s, zmien, idz, wyslij, czeka, umow }: EkranProps & { umow
   return (
     <Uklad
       {...wspolne}
-      ciasno
+      uklad="pola"
       nazwaKroku="Dane"
-      tytul="Z kim rozmawiam?"
-      opis={ile ? `Popraw ${ILE[ile]} i spróbuj ponownie` : 'Kilka pól. Resztę ustalimy w rozmowie.'}
+      tytul="Zanim porozmawiamy"
+      opis={ile ? `Popraw ${ILE[ile]} i spróbuj ponownie` : undefined}
       stopka={prywatnosc}
       dol={<Akcja nazwa="Umawiam rozmowę" zwykla={!s.rozpoznane} czeka={czeka} blad={s.blad && BRAK} onClick={dalej} prawo={prywatnosc} />}
     >
       <FormaRozmowy s={s} zmien={zmien} />
       <div className="pola">
         <PolaKontaktu k={s.kontakt} bledy={bledy} telefonOpcjonalny={s.forma === 'meet'} skrocone={s.rozpoznane} onZmiana={(kontakt) => zmien({ kontakt })} />
-        {s.rozpoznane ? (
+        {s.rozpoznane && (
           <div className="fakt kolor-sukces cale znam" role="status"><Potwierdzone /><span>Mam Twoje zgłoszenie. Resztę już znam.</span></div>
-        ) : (
-          <Pole id="cel" etykieta="Co ma się zmienić w firmie? (opcjonalnie)" przyklad="Np. klienci porównują nas ceną, choć oferujemy więcej" cale dlugie wartosc={s.kontakt.cel} onZmiana={(cel) => zmien({ kontakt: { ...s.kontakt, cel } })} />
         )}
       </div>
-      {s.rozpoznane && <Temat s={s} zmien={zmien} />}
+      <Kropki
+        pytanie="Co skłania Cię do rozmowy? (opcjonalnie)"
+        opcje={SKLANIA}
+        wybrana={s.sklania}
+        onWybor={(sklania) => zmien({ sklania })}
+        wlasna={{ opcja: COS_INNEGO, wartosc: s.kontakt.cel, onZmiana: (cel) => zmien({ kontakt: { ...s.kontakt, cel } }) }}
+      />
     </Uklad>
   )
 }
@@ -227,7 +201,7 @@ export function Zajety({ s, zmien, idz, wyslij, czeka, umow }: EkranProps & { um
       krok={s.rezerwacja ? undefined : 2}
       nazwaKroku={s.znaZgloszenie ? 'Przygotowanie' : 'Dane'}
       tytul={`Ktoś właśnie zajął ${s.godzina}`}
-      opis="Ta sama godzina jest wolna w tych dniach"
+      opisTel="Ta sama godzina jest wolna w tych dniach"
       stopka="Twoje odpowiedzi zostają"
       panel={<Fakty termin={{ data: s.data, godzina: s.godzina }} forma={s.forma} osoba={s.osoba} status="zajety" />}
       dol={
@@ -235,12 +209,14 @@ export function Zajety({ s, zmien, idz, wyslij, czeka, umow }: EkranProps & { um
           : <Akcja nazwa="Wybieram inny termin" onClick={kalendarz} />
       }
     >
-      <div className="kolumna odstep-xs" role="group">
-        {opcje.map((t, i) => (
-          <Wybor key={t.data} klasa="termin" jest={i === nr} onClick={() => { setNr(i); zmien({ blad: false }) }}><span>{dataPelna(t.data)}</span><span>{t.godzina}</span></Wybor>
-        ))}
+      <div className="kolumna odstep-m">
+        <div className="kolumna odstep-xs" role="group">
+          {opcje.map((t, i) => (
+            <Wybor key={t.data} klasa="termin" jest={i === nr} onClick={() => { setNr(i); zmien({ blad: false }) }}><span>{dataPelna(t.data)}</span><span>{t.godzina}</span></Wybor>
+          ))}
+        </div>
+        <div><button type="button" className="link" onClick={kalendarz}>Pokaż cały kalendarz</button></div>
       </div>
-      <div><button type="button" className="link" onClick={kalendarz}>Pokaż cały kalendarz</button></div>
     </Uklad>
   )
 }

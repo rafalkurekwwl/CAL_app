@@ -37,7 +37,7 @@ export function Termin({ s, zmien, idz, wyslij, czeka, przeloz }: EkranProps & {
       opis={pusty ? brak : przeloz ? 'Obecny zwolni się, gdy potwierdzisz zmianę' : 'Najwcześniej 24 godziny od teraz'}
       opisTel={pusty ? brak : obecny ? `Teraz: ${dzien(obecny.data)}, ${dataKrotka(obecny.data)}, ${obecny.godzina}` : '15 minut, telefon albo Google Meet'}
       dopisek={obecny ? `Teraz: ${dzien(obecny.data)}, ${dataKrotka(obecny.data)}, ${obecny.godzina}` : '15 minut, telefon albo Google Meet'}
-      ciasno
+      uklad="kalendarz"
       stopka={przeloz ? zostaw : inna}
       dol={akcja()}
     >

@@ -90,7 +90,7 @@ export default function App() {
   const umow = () => zarezerwuj(biezacy.current.data, biezacy.current.godzina)
 
   const wspolne: EkranProps = { s, zmien, idz, wyslij, czeka }
-  const nowy = () => setS((p) => ({ ...poczatek(p.znaZgloszenie), kontakt: p.kontakt, temat: p.temat, rozpoznane: p.rozpoznane, forma: p.forma, osoba: p.osoba, grudzienPelny: p.grudzienPelny }))
+  const nowy = () => setS((p) => ({ ...poczatek(p.znaZgloszenie), kontakt: p.kontakt, temat: p.temat, rozpoznane: p.rozpoznane, sklania: p.sklania, forma: p.forma, osoba: p.osoba, grudzienPelny: p.grudzienPelny }))
 
   return (
     <>

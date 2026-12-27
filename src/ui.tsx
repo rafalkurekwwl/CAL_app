@@ -1,7 +1,7 @@
-import { CSSProperties, KeyboardEvent, ReactNode, useEffect, useId, useRef, useState } from 'react'
+import { CSSProperties, ReactNode, useEffect, useId, useRef } from 'react'
 import rafal from './assets/rafal.jpg'
 import { dataPelna, zakres } from './daty'
-import { Forma, Osoba } from './stan'
+import { Forma, Kontakt, Osoba, bledyKontaktu } from './stan'
 import { Termin } from './terminy'
 
 const SCIEZKI = {
@@ -13,7 +13,6 @@ const SCIEZKI = {
   odwolana: 'M9 9L15 15M15 9L9 15M21 12A9 9 0 1 1 3 12A9 9 0 0 1 21 12Z',
   lewo: 'M15 6L9 12L15 18',
   prawo: 'M9 6L15 12L9 18',
-  dol: 'M6 9L12 15L18 9',
 }
 
 export function Ikona({ nazwa, kolor = 'currentColor', grubosc = 1.75 }: { nazwa: keyof typeof SCIEZKI; kolor?: string; grubosc?: number }) {
@@ -38,7 +37,7 @@ const CICHY = 'var(--color-text-subtle)'
 export function Fakty({ termin, forma, osoba, status }: { termin: Termin; forma: Forma; osoba: Osoba | null; status?: 'potwierdzony' | 'zajety' | 'odwolana' }) {
   const skreslone = status === 'zajety' || status === 'odwolana' ? 'skreslone' : undefined
   return (
-    <div className={`kolumna ${status ? 'odstep-s' : 'odstep-xs'}`}>
+    <div className={`kolumna ${status && status !== 'zajety' ? 'odstep-s' : 'odstep-xs'}`}>
       <div className="fakt"><Ikona nazwa="data" kolor={CICHY} /><span className={skreslone}>{dataPelna(termin.data)}</span></div>
       <div className="fakt"><Ikona nazwa="godzina" kolor={CICHY} /><span className={skreslone}>{zakres(termin.godzina)}</span></div>
       <div className="fakt">
@@ -59,7 +58,7 @@ function Pasek({ krok }: { krok: number }) {
 interface UkladProps {
   id: string
   tytul: string
-  opis: ReactNode
+  opis?: ReactNode
   tytulTel?: string
   opisTel?: ReactNode
   krok?: 1 | 2 | 3
@@ -68,7 +67,8 @@ interface UkladProps {
   panel?: ReactNode
   dopisek?: string
   stopka?: ReactNode
-  ciasno?: boolean
+  uklad?: 'kalendarz' | 'pola'
+  mocny?: boolean
   dol: ReactNode
   children?: ReactNode
 }
@@ -95,14 +95,14 @@ export function Uklad(p: UkladProps) {
     )
 
   const glowka = (
-    <div className={`naglowek${p.ciasno ? ' ciasno' : ''}`}>
+    <div className={`naglowek${p.mocny ? ' mocny' : ''}`}>
       <div className="wiersz">
         <h2 className="tytul" ref={naglowek} tabIndex={-1}>
           {p.tytulTel ? <><span className="tylko-komp">{p.tytul}</span><span className="tylko-tel">{p.tytulTel}</span></> : p.tytul}
         </h2>
         {wstecz('tylko-komp')}
       </div>
-      {p.opisTel ? <><p className="opis tylko-komp">{p.opis}</p><p className="opis tylko-tel">{p.opisTel}</p></> : <p className="opis">{p.opis}</p>}
+      {p.opisTel ? <>{p.opis && <p className="opis tylko-komp">{p.opis}</p>}<p className="opis tylko-tel">{p.opisTel}</p></> : p.opis && <p className="opis">{p.opis}</p>}
     </div>
   )
 
@@ -113,7 +113,7 @@ export function Uklad(p: UkladProps) {
           <div className="panel-gora">
             <div className="autor">
               <img className="awatar" src={rafal} alt="" />
-              <div className="kolumna"><span className="wartosc">Rafał Kurek</span><span className="drobny">Strategia marki i strony www</span></div>
+              <div className="kolumna"><span className="wartosc">Rafał Kurek</span><span className="podtytul">Strategia marki i strony www</span></div>
             </div>
             <div className="kolumna o-rozmowie">
               <h1 className="tytul">Rozmowa wstępna</h1>
@@ -138,7 +138,7 @@ export function Uklad(p: UkladProps) {
             </div>
             {p.krok && <Pasek krok={p.krok} />}
           </div>
-          <div className={`gora${p.ciasno ? ' ciasno' : ''}`}>{glowka}{p.children}</div>
+          <div className={`gora${p.uklad ? ` uk-${p.uklad}` : ''}`}>{glowka}{p.children}</div>
           <div className="dol">{p.dol}</div>
         </section>
       </div>
@@ -195,68 +195,45 @@ export function Segment<T extends string>({ opcje, wybrana, onWybor }: { opcje: 
   )
 }
 
-export function Rozwijane({ nazwa, opcje, wybrana, onWybor }: { nazwa: string; opcje: string[]; wybrana: string | null; onWybor: (v: string) => void }) {
-  const [otwarte, setOtwarte] = useState(false)
-  const [nr, setNr] = useState(0)
-  const pole = useRef<HTMLDivElement>(null)
-  const menu = useRef<HTMLDivElement>(null)
+interface KropkiProps {
+  pytanie: string
+  opcje: string[]
+  wybrana: string | null
+  onWybor: (v: string | null) => void
+  wlasna?: { opcja: string; wartosc: string; onZmiana: (v: string) => void }
+}
+
+export function Kropki({ pytanie, opcje, wybrana, onWybor, wlasna }: KropkiProps) {
   const id = useId()
-
-  useEffect(() => {
-    if (!otwarte) return
-    menu.current?.scrollIntoView({ block: 'nearest' })
-    const klik = (e: PointerEvent) => !pole.current?.contains(e.target as Node) && setOtwarte(false)
-    document.addEventListener('pointerdown', klik)
-    return () => document.removeEventListener('pointerdown', klik)
-  }, [otwarte])
-
-  const otworz = () => {
-    setNr(Math.max(wybrana ? opcje.indexOf(wybrana) : 0, 0))
-    setOtwarte(true)
-  }
+  const pole = useRef<HTMLInputElement>(null)
   const wybierz = (o: string) => {
     onWybor(o)
-    setOtwarte(false)
+    if (o === wlasna?.opcja) requestAnimationFrame(() => pole.current?.focus())
   }
-  const klawisz = (e: KeyboardEvent) => {
-    if (e.key === 'Tab') return setOtwarte(false)
-    if (!['ArrowDown', 'ArrowUp', 'Home', 'End', 'Enter', ' ', 'Escape'].includes(e.key)) return
-    if (e.key === 'Escape' && !otwarte) return
-    e.preventDefault()
-    if (!otwarte) return otworz()
-    if (e.key === 'Escape') setOtwarte(false)
-    else if (e.key === 'Enter' || e.key === ' ') wybierz(opcje[nr])
-    else if (e.key === 'Home') setNr(0)
-    else if (e.key === 'End') setNr(opcje.length - 1)
-    else setNr((n) => Math.min(Math.max(n + (e.key === 'ArrowDown' ? 1 : -1), 0), opcje.length - 1))
-  }
-
   return (
-    <div ref={pole} className="rozwijane">
-      <button
-        type="button"
-        role="combobox"
-        className="rozwijane-pole"
-        aria-label={wybrana ? `${nazwa}: ${wybrana}` : nazwa}
-        aria-haspopup="listbox"
-        aria-expanded={otwarte}
-        aria-controls={id}
-        aria-activedescendant={otwarte ? `${id}-${nr}` : undefined}
-        onClick={() => (otwarte ? setOtwarte(false) : otworz())}
-        onKeyDown={klawisz}
-      >
-        <span>{wybrana ?? nazwa}</span>
-        <Ikona nazwa="dol" grubosc={2} />
-      </button>
-      {otwarte && (
-        <div ref={menu} id={id} role="listbox" aria-label={nazwa} className="menu w-dol">
-          {opcje.map((o, i) => (
-            <div key={o} id={`${id}-${i}`} role="option" aria-selected={o === wybrana} className={i === nr ? 'wskazana' : undefined} onPointerMove={() => setNr(i)} onClick={() => wybierz(o)}>{o}</div>
-          ))}
-        </div>
-      )}
+    <div className="kropki" role="radiogroup" aria-labelledby={id}>
+      <span id={id}>{pytanie}</span>
+      <div>
+        {opcje.map((o) => {
+          const jest = o === wybrana
+          const pisze = jest && o === wlasna?.opcja
+          return (
+            <div key={o} className="kropka">
+              <label>
+                <input type="radio" name={id} aria-label={o} checked={jest} onChange={() => wybierz(o)} onClick={() => jest && onWybor(null)} />
+                {!pisze && <span>{o}</span>}
+              </label>
+              {pisze && <input ref={pole} className="wejscie" aria-label="Napisz jednym zdaniem" placeholder="Napisz jednym zdaniem" value={wlasna.wartosc} onChange={(e) => wlasna.onZmiana(e.target.value)} />}
+            </div>
+          )
+        })}
+      </div>
     </div>
   )
+}
+
+export function Tabela({ wiersze }: { wiersze: [string, string][] }) {
+  return <dl className="tabela">{wiersze.map(([n, w]) => <div key={n}><dt>{n}</dt><dd>{w}</dd></div>)}</dl>
 }
 
 interface PoleProps {
@@ -269,7 +246,6 @@ interface PoleProps {
   auto?: string
   przyklad?: string
   cale?: boolean
-  dlugie?: boolean
 }
 
 export function Pole(p: PoleProps) {
@@ -284,11 +260,30 @@ export function Pole(p: PoleProps) {
   return (
     <label className={`pole${p.cale ? ' cale' : ''}`} htmlFor={p.id}>
       <span className={`etykieta${p.blad ? ' kolor-blad' : ''}`}>{p.blad ?? p.etykieta}</span>
-      {p.dlugie ? <textarea {...wspolne} /> : <input {...wspolne} type={p.typ === 'url' ? 'text' : p.typ ?? 'text'} inputMode={p.typ} autoComplete={p.auto} />}
+      <input {...wspolne} type={p.typ === 'url' ? 'text' : p.typ ?? 'text'} inputMode={p.typ} autoComplete={p.auto} />
     </label>
   )
 }
 
 export function pokazBlad() {
   requestAnimationFrame(() => document.querySelector<HTMLElement>('.wejscie.zle')?.focus())
+}
+
+interface PolaProps {
+  k: Kontakt
+  bledy: ReturnType<typeof bledyKontaktu>
+  onZmiana: (k: Kontakt) => void
+  telefonOpcjonalny?: boolean
+  skrocone?: boolean
+}
+
+export function PolaKontaktu({ k, bledy, onZmiana, telefonOpcjonalny, skrocone }: PolaProps) {
+  return (
+    <>
+      {!skrocone && <Pole key="imie" id="imie" etykieta="Imię i nazwisko" auto="name" przyklad="Imię i nazwisko" wartosc={k.imie} blad={bledy.imie} onZmiana={(imie) => onZmiana({ ...k, imie })} />}
+      {!skrocone && <Pole key="strona" id="strona" etykieta="Strona (opcjonalnie)" typ="url" auto="url" przyklad="firma.pl" wartosc={k.strona} onZmiana={(strona) => onZmiana({ ...k, strona })} />}
+      <Pole key="email" id="email" etykieta="E-mail służbowy" typ="email" auto="email" przyklad="imie@firma.pl" wartosc={k.email} blad={bledy.email} onZmiana={(email) => onZmiana({ ...k, email })} />
+      <Pole key="telefon" id="telefon" etykieta={telefonOpcjonalny ? 'Telefon (opcjonalnie)' : 'Telefon'} typ="tel" auto="tel" przyklad="+48" wartosc={k.telefon} blad={bledy.telefon} onZmiana={(telefon) => onZmiana({ ...k, telefon })} />
+    </>
+  )
 }
