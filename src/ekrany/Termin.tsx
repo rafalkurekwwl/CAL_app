@@ -23,7 +23,7 @@ export function Termin({ s, zmien, idz, wyslij, czeka, przeloz }: EkranProps & {
     if (!s.data) return <Akcja nazwa="Wybierz dzień" wylaczony />
     if (!s.godzina) return <Akcja nazwa="Wybierz godzinę" wylaczony />
     const kiedy = `${dzienBiernik(s.data)}, ${s.godzina}`
-    if (przeloz) return <Akcja nazwa={`Przekładam na ${kiedy}`} czeka={czeka} blad={s.blad && 'Brak połączenia. Obecny termin zostaje.'} onClick={() => wyslij(przeloz)} />
+    if (przeloz) return <Akcja nazwa={`Przekładam na ${kiedy}`} czeka={czeka} blad={s.blad && (s.komunikat ?? 'Brak połączenia. Obecny termin zostaje.')} onClick={() => wyslij(przeloz)} />
     return <Akcja nazwa={`Wybieram ${kiedy}`} onClick={() => idz('dane')} />
   }
 

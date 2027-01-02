@@ -43,7 +43,7 @@ export function Gotowe({ s, zmien, idz }: EkranProps) {
   const k = s.kontakt
   const meet = r.forma === 'meet'
   const zmiana = dataKrotka(plusDni(r.data, -1))
-  const przypomnienie = opisPrzypomnienia(r.data, kiedyPrzypomniec(r.data, { data: DZIS, godzina: TERAZ }))
+  const przypomnienie = r.przypomnienie !== undefined ? (r.przypomnienie === 'piatek' ? 'W piątek' : r.przypomnienie ? 'Dzień wcześniej' : '') : opisPrzypomnienia(r.data, kiedyPrzypomniec(r.data, { data: DZIS, godzina: TERAZ }))
   const kroki = [
     ...(przypomnienie ? [['Przypomnienie', przypomnienie === 'W piątek' ? 'Przyjdzie mailem w piątek' : 'Przyjdzie mailem dzień przed rozmową']] : []),
     ['Przygotowanie', 'Czytam Twoje odpowiedzi i oglądam stronę'],
@@ -130,7 +130,7 @@ export function Odwolaj({ s, zmien, idz, wyslij, czeka, odwolaj }: EkranProps & 
       wstecz={{ nazwa: 'Zostaw', onClick: () => idz('gotowe') }}
       stopka="Powód możesz pominąć"
       panel={<Fakty termin={r} forma={r.forma} osoba={r.osoba} status="potwierdzony" />}
-      dol={<Akcja nazwa="Odwołuję rozmowę" odwolanie czeka={czeka} blad={s.blad && 'Brak połączenia. Rozmowa nie jest odwołana.'} onClick={() => wyslij(odwolaj)} />}
+      dol={<Akcja nazwa="Odwołuję rozmowę" odwolanie czeka={czeka} blad={s.blad && (s.komunikat ?? 'Brak połączenia. Rozmowa nie jest odwołana.')} onClick={() => wyslij(odwolaj)} />}
     >
       <div className="ramka wiersz">
         <div className="kolumna"><span className="tekst-c">Pasuje inny dzień?</span><span className="drobny">Twoje odpowiedzi zostają</span></div>

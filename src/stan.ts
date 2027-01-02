@@ -22,6 +22,8 @@ export interface Rezerwacja extends Termin {
   osoba: Osoba | null
   uid: string
   wersja: number
+  token?: string
+  przypomnienie?: 'dzien' | 'piatek' | null
 }
 
 export interface Stan {
@@ -51,6 +53,9 @@ export interface Stan {
   uwagi: string
   rozpoznane: boolean
   sklania: string | null
+  komunikat: string | null
+  klucz: string | null
+  poprzednia: string | null
 }
 
 export const ZE_ZGLOSZENIA: Kontakt = {
@@ -68,7 +73,8 @@ export const COS_INNEGO = 'Coś innego'
 export const SKLANIA = ['Klienci porównują nas ceną, choć oferujemy więcej', 'Strona działa, ale nie przynosi zapytań', 'Firma urosła, a marka została w tyle', 'Trudno nas odróżnić od konkurencji', COS_INNEGO]
 export const POWODY = ['Zmieniły się priorytety', 'Wybraliśmy inne rozwiązanie', 'Budżet', 'Inny powód']
 export const PORY = ['9 do 12', '12 do 14', 'Po 15']
-export const LINK_MEET = 'meet.google.com/rkx-pqmt-zwa'
+export let LINK_MEET = 'meet.google.com/rkx-pqmt-zwa'
+export const ustawMeet = (link: string | null) => { LINK_MEET = link ?? '' }
 export const MOJ_NUMER: string = ''
 
 export const poczatek = (znaZgloszenie = true): Stan => ({
@@ -98,6 +104,9 @@ export const poczatek = (znaZgloszenie = true): Stan => ({
   uwagi: '',
   rozpoznane: false,
   sklania: null,
+  komunikat: null,
+  klucz: null,
+  poprzednia: null,
 })
 
 const WTOREK: Termin = { data: '2026-12-15', godzina: '14:30' }
@@ -146,7 +155,7 @@ export const POKAZY: { grupa: string; stany: { nazwa: string; stan: () => Stan }
   },
 ]
 
-const KLUCZ = 'cal-app-v2'
+const KLUCZ = import.meta.env.MODE === 'hub' ? 'rozmowa-v1' : 'cal-app-v2'
 
 export function wczytaj(): Stan {
   try {

@@ -1,9 +1,10 @@
 import { minuty, plusDni, zKlucza } from './daty'
 
-export const DZIS = '2026-12-08'
-export const TERAZ = '09:00'
-export const PIERWSZY_MIESIAC = '2026-12'
-export const OSTATNI_MIESIAC = '2027-02'
+export let DZIS = '2026-12-08'
+export let TERAZ = '09:00'
+export let PIERWSZY_MIESIAC = '2026-12'
+export let OSTATNI_MIESIAC = '2027-02'
+let zHub: Record<string, string[]> | null = null
 export const GODZINY = ['14:00', '14:15', '14:30', '14:45']
 const LIMIT_DZIENNY = 2
 
@@ -32,7 +33,16 @@ export interface Dostepnosc {
   pomin?: Termin | null
 }
 
+export function ustawTerminarz(t: { dzis: string; teraz: string; ostatni: string; wolne: Record<string, string[]> }) {
+  DZIS = t.dzis
+  TERAZ = t.teraz
+  PIERWSZY_MIESIAC = t.dzis.slice(0, 7)
+  OSTATNI_MIESIAC = t.ostatni.slice(0, 7)
+  zHub = t.wolne
+}
+
 export function wolneGodziny(data: string, d: Dostepnosc): string[] {
+  if (zHub) return zHub[data] ?? []
   const dzienTygodnia = zKlucza(data).getDay()
   if (dzienTygodnia === 0 || dzienTygodnia === 6) return []
   if (WOLNE_OD_PRACY.has(data) || data <= DZIS || data.slice(0, 7) > OSTATNI_MIESIAC) return []

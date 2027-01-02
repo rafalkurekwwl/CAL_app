@@ -1,6 +1,6 @@
-# Rozmowy: klikalny prototyp V2
+# Rozmowy: strona rezerwacji
 
-Strona rezerwacji rozmowy wstępnej według plansz V2 z Paper (APP_CAL, `01MAWSPXE7VXF5XZG5QN7ASCJ0`). Dane są przykładowe, nic nie trafia do Hub, Notion ani na pocztę.
+Strona rezerwacji rozmowy wstępnej według plansz V2 z Paper (APP_CAL, `01MAWSPXE7VXF5XZG5QN7ASCJ0`). `npm run dev` uruchamia prototyp na przykładowych danych, nic nie trafia do Hub, Notion ani na pocztę. Wersja działająca powstaje z tego samego kodu (sekcja Hub).
 
 ## Uruchomienie
 
@@ -43,6 +43,17 @@ Na ekranie „Zanim porozmawiamy” pasujący e-mail i telefon skracają formula
 | `src/kalendarz.ts` | Google, Outlook, plik .ics |
 | `src/ekrany/` | Ekrany |
 | `maile/` | Maile rezerwacji |
+
+## Hub
+
+`npm run hub` buduje stronę na żywych danych i kopiuje ją do repozytorium APP_mail (`packages/hub-php/rozmowa`), razem z szablonem maili (`packages/hub-php/app/rozmowy`) i wzorcem do testów. Domyślny folder to `../APP_mail`, inny podaje zmienna `HUB_DIR`. Po zmianie tekstów lub wyglądu uruchom to polecenie i wgraj nową paczkę Hub.
+
+| Plik | Zawartość |
+|---|---|
+| `src/zrodlo.ts` | Zapytania do Hub |
+| `src/Start.tsx` | Otwarcie strony: zwykły adres, link osobisty `?z=`, link z maila `?r=` |
+
+Opis API i zasad: `docs/rezerwacje.md` w APP_mail.
 
 ## Maile (`maile/`)
 

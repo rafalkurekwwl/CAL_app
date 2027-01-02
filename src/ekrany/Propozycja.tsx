@@ -10,7 +10,7 @@ const DNI = [
   { nr: 5, skrot: 'Pt', nazwa: 'piątek' },
 ]
 
-export function InnaGodzina({ s, zmien, idz, wyslij, czeka }: EkranProps) {
+export function InnaGodzina({ s, zmien, czeka, zaproponuj, wroc }: EkranProps & { zaproponuj: () => void; wroc: () => void }) {
   const k = s.kontakt
   const bladDni = s.sprawdzone && !s.dni.length
   const bladPory = s.sprawdzone && !s.pora
@@ -23,12 +23,12 @@ export function InnaGodzina({ s, zmien, idz, wyslij, czeka }: EkranProps) {
       pokazBlad()
       return
     }
-    wyslij(() => idz('wyslana'))
+    zaproponuj()
   }
 
   return (
-    <Uklad id="inna" tytul="Kiedy Ci pasuje?" opis="Odpowiem mailem w ciągu 24 godzin" wstecz={{ nazwa: 'Kalendarz', onClick: () => idz('termin') }} stopka={dane}
-      dol={<Akcja nazwa="Wysyłam propozycję" zwykla czeka={czeka} blad={s.blad && 'Brak połączenia. Propozycja nie została wysłana.'} onClick={dalej} prawo={dane} />}
+    <Uklad id="inna" tytul="Kiedy Ci pasuje?" opis="Odpowiem mailem w ciągu 24 godzin" wstecz={{ nazwa: 'Kalendarz', onClick: wroc }} stopka={dane}
+      dol={<Akcja nazwa="Wysyłam propozycję" zwykla czeka={czeka} blad={s.blad && (s.komunikat ?? 'Brak połączenia. Propozycja nie została wysłana.')} onClick={dalej} prawo={dane} />}
     >
       <div className="kolumna odstep-l">
       <div className="kolumna odstep-xs" role="group">

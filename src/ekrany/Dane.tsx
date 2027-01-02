@@ -1,8 +1,9 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { dataPelna, dzienBiernik, zakres } from '../daty'
 import { Akcja, Fakty, Kropki, PolaKontaktu, Potwierdzone, Segment, Tabela, Uklad, Wybor, pokazBlad } from '../ui'
 import { DZIS, najblizsze } from '../terminy'
-import { COS_INNEGO, Forma, SKLANIA, TEMATY, bledyKontaktu, pasujeZgloszenie, poprawnyEmail } from '../stan'
+import { COS_INNEGO, Forma, Kontakt, LINK_MEET, SKLANIA, TEMATY, bledyKontaktu, poprawnyEmail } from '../stan'
+import { rozpoznaj } from '../zrodlo'
 import { EkranProps } from '../App'
 
 const ILE = ['', 'jedno pole', 'dwa pola', 'trzy pola']
@@ -14,7 +15,7 @@ function FormaRozmowy({ s, zmien }: Pick<EkranProps, 's' | 'zmien'>) {
     <div className="kolumna odstep-xs" role="group">
       <span>{s.osoba ? 'We troje rozmawiamy na Google Meet' : s.forma === 'meet' ? 'Jak rozmawiamy? Link przyjdzie mailem' : 'Jak rozmawiamy? Przy telefonie dzwonię ja'}</span>
       <Segment<Forma>
-        opcje={[{ v: 'telefon', nazwa: 'Telefon', wylaczona: !!s.osoba }, { v: 'meet', nazwa: 'Google Meet' }]}
+        opcje={[{ v: 'telefon', nazwa: 'Telefon', wylaczona: !!s.osoba }, { v: 'meet', nazwa: 'Google Meet', wylaczona: !LINK_MEET }]}
         wybrana={s.forma}
         onWybor={wybierz}
       />
@@ -74,13 +75,27 @@ function DrugaOsoba({ s, zmien, dodaj }: Pick<EkranProps, 's' | 'zmien'> & { dod
 }
 
 export function Dane({ s, zmien, idz, wyslij, czeka, umow }: EkranProps & { umow: () => void }) {
-  const pasuje = !s.znaZgloszenie && pasujeZgloszenie(s.kontakt)
+  const { email, telefon } = s.kontakt
+  const para = poprawnyEmail(email) && telefon.replace(/\D/g, '').length >= 9 ? `${email.trim()}|${telefon}` : ''
+  const znana = useRef(s.rozpoznane ? para : '')
+  const bylo = useRef(s.rozpoznane)
+  bylo.current = s.rozpoznane
   useEffect(() => {
-    if (pasuje === s.rozpoznane || s.znaZgloszenie) return
-    if (!pasuje) return zmien({ rozpoznane: false })
-    const t = window.setTimeout(() => zmien({ rozpoznane: true }), 400)
-    return () => clearTimeout(t)
-  }, [pasuje, s.rozpoznane, s.znaZgloszenie, zmien])
+    if (s.znaZgloszenie || (para && para === znana.current)) return
+    if (bylo.current) zmien({ rozpoznane: false })
+    if (!para) return
+    let wazne = true
+    const t = window.setTimeout(async () => {
+      const jest = await rozpoznaj(s.kontakt).catch(() => false)
+      if (!wazne || !jest) return
+      znana.current = para
+      zmien({ rozpoznane: true })
+    }, 400)
+    return () => {
+      wazne = false
+      clearTimeout(t)
+    }
+  }, [para, s.znaZgloszenie, zmien])
   if (!s.data || !s.godzina) return null
   const bledy = s.sprawdzone && !s.znaZgloszenie ? bledyKontaktu(s.kontakt, s.forma, !s.rozpoznane) : {}
   const ile = Object.keys(bledy).length
@@ -107,6 +122,7 @@ export function Dane({ s, zmien, idz, wyslij, czeka, umow }: EkranProps & { umow
     if (s.znaZgloszenie) {
       const zaczeta = s.dodaje && (s.nowaOsoba.imie.trim() || s.nowaOsoba.email.trim())
       if (zaczeta && !dodaj()) return
+      if (Object.keys(bledyKontaktu(s.kontakt, s.forma)).length) return idz('popraw', { sprawdzone: true })
     } else if (Object.keys(bledyKontaktu(s.kontakt, s.forma, !s.rozpoznane)).length) {
       zmien({ sprawdzone: true })
       pokazBlad()
@@ -120,9 +136,9 @@ export function Dane({ s, zmien, idz, wyslij, czeka, umow }: EkranProps & { umow
     const popraw = <>Coś się nie zgadza? <button type="button" className="link" onClick={() => idz('popraw')}>Popraw dane</button></>
     return (
       <Uklad {...wspolne} nazwaKroku="Przygotowanie" tytul="Od czego zaczniemy?" opis="Znam Twoje zgłoszenie. Sprawdź dane." stopka={popraw}
-        dol={<><DrugaOsoba s={s} zmien={zmien} dodaj={dodaj} /><Akcja nazwa="Umawiam rozmowę" czeka={czeka} blad={s.blad && BRAK} onClick={dalej} prawo={popraw} /></>}
+        dol={<><DrugaOsoba s={s} zmien={zmien} dodaj={dodaj} /><Akcja nazwa="Umawiam rozmowę" czeka={czeka} blad={s.blad && (s.komunikat ?? BRAK)} onClick={dalej} prawo={popraw} /></>}
       >
-        <Tabela wiersze={[['Imię i nazwisko', k.imie], ...(k.firma ? [['Firma', k.firma] as [string, string]] : []), ['Telefon', k.telefon], ['E-mail', k.email]]} />
+        <Tabela wiersze={[['Imię i nazwisko', k.imie], ...(k.firma ? [['Firma', k.firma] as [string, string]] : []), ...(k.telefon ? [['Telefon', k.telefon] as [string, string]] : []), ['E-mail', k.email]]} />
         <div className={`kolumna ${s.forma === 'meet' ? 'odstep-l' : 'odstep-xl'}`}>
           <FormaRozmowy s={s} zmien={zmien} />
           <Kropki pytanie="Wybierz temat rozmowy (opcjonalnie)" opcje={TEMATY} wybrana={s.temat} onWybor={(temat) => zmien({ temat })} />
@@ -140,7 +156,7 @@ export function Dane({ s, zmien, idz, wyslij, czeka, umow }: EkranProps & { umow
       tytul="Zanim porozmawiamy"
       opis={ile ? `Popraw ${ILE[ile]} i spróbuj ponownie` : undefined}
       stopka={prywatnosc}
-      dol={<Akcja nazwa="Umawiam rozmowę" zwykla={!s.rozpoznane} czeka={czeka} blad={s.blad && BRAK} onClick={dalej} prawo={prywatnosc} />}
+      dol={<Akcja nazwa="Umawiam rozmowę" zwykla={!s.rozpoznane} czeka={czeka} blad={s.blad && (s.komunikat ?? BRAK)} onClick={dalej} prawo={prywatnosc} />}
     >
       <FormaRozmowy s={s} zmien={zmien} />
       <div className="pola">
@@ -160,9 +176,9 @@ export function Dane({ s, zmien, idz, wyslij, czeka, umow }: EkranProps & { umow
   )
 }
 
-export function Popraw({ s, idz }: EkranProps) {
+export function Popraw({ s, idz, czeka, zapiszKontakt }: EkranProps & { zapiszKontakt: (k: Kontakt) => void }) {
   const [k, setK] = useState(s.kontakt)
-  const [sprawdzone, setSprawdzone] = useState(false)
+  const [sprawdzone, setSprawdzone] = useState(s.sprawdzone)
   const forma = s.rezerwacja?.forma ?? s.forma
   const cel = s.rezerwacja ? 'gotowe' : 'dane'
   const termin = s.rezerwacja ?? (s.data && s.godzina ? { data: s.data, godzina: s.godzina } : null)
@@ -172,7 +188,7 @@ export function Popraw({ s, idz }: EkranProps) {
       pokazBlad()
       return
     }
-    idz(cel, { kontakt: k })
+    zapiszKontakt(k)
   }
   return (
     <Uklad
@@ -181,7 +197,7 @@ export function Popraw({ s, idz }: EkranProps) {
       opis="Zmiana dotyczy tej rozmowy"
       wstecz={{ nazwa: 'Wróć', onClick: () => idz(cel) }}
       panel={termin && <Fakty termin={termin} forma={forma} osoba={s.rezerwacja?.osoba ?? s.osoba} status={s.rezerwacja ? 'potwierdzony' : undefined} />}
-      dol={<Akcja nazwa="Zapisuję dane" zwykla onClick={zapisz} />}
+      dol={<Akcja nazwa="Zapisuję dane" zwykla czeka={czeka} blad={s.blad && (s.komunikat ?? 'Brak połączenia. Dane nie są jeszcze zmienione.')} onClick={zapisz} />}
     >
       <div className="pola"><PolaKontaktu k={k} bledy={sprawdzone ? bledyKontaktu(k, forma, !s.rozpoznane) : {}} telefonOpcjonalny={forma === 'meet'} skrocone={s.rozpoznane} onZmiana={setK} /></div>
     </Uklad>
@@ -205,7 +221,7 @@ export function Zajety({ s, zmien, idz, wyslij, czeka, umow }: EkranProps & { um
       stopka="Twoje odpowiedzi zostają"
       panel={<Fakty termin={{ data: s.data, godzina: s.godzina }} forma={s.forma} osoba={s.osoba} status="zajety" />}
       dol={
-        o ? <Akcja nazwa={`Umawiam ${dzienBiernik(o.data)}, ${o.godzina}`} czeka={czeka} blad={s.blad && BRAK} onClick={() => wyslij(() => umow(o.data, o.godzina))} />
+        o ? <Akcja nazwa={`Umawiam ${dzienBiernik(o.data)}, ${o.godzina}`} czeka={czeka} blad={s.blad && (s.komunikat ?? BRAK)} onClick={() => wyslij(() => umow(o.data, o.godzina))} />
           : <Akcja nazwa="Wybieram inny termin" onClick={kalendarz} />
       }
     >
