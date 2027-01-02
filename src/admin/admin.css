@@ -87,3 +87,4 @@ select { font: inherit; color: inherit; cursor: pointer; }
   .kiedy, .pozycja-listy .reszta { width: 100%; flex: 1 1 100%; }
   .kto { flex: 1; width: auto; }
 }
+.pozycja-listy.wskazana { background: var(--color-bg-subtle); box-shadow: 0 0 0 var(--spacing-xs) var(--color-bg-subtle); }

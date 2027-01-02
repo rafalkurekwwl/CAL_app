@@ -1,7 +1,7 @@
 import { dataKrotka, dataPelna, dzien, dzienBiernik, miesiac, miesiacMiejscownik, odmiana, plusMiesiace, tygodnie, wielka } from '../daty'
 import { RODZAJ, WYPRZEDZENIE, opisRozmowy } from '../stan'
 import { Akcja, Ikona, Uklad, Wybor } from '../ui'
-import { DZIS, Dostepnosc, OSTATNI_MIESIAC, PIERWSZY_MIESIAC, miesiacMaTerminy, najblizsze, wolneGodziny } from '../terminy'
+import { DZIS, Dostepnosc, OSTATNI_MIESIAC, PIERWSZY_MIESIAC, WAZNA_DO, miesiacMaTerminy, najblizsze, wolneGodziny } from '../terminy'
 import { EkranProps } from '../App'
 
 export function Termin({ s, zmien, idz, wyslij, czeka, przeloz }: EkranProps & { przeloz?: () => void }) {
@@ -12,7 +12,12 @@ export function Termin({ s, zmien, idz, wyslij, czeka, przeloz }: EkranProps & {
   const najblizszy = pusty ? najblizsze(DZIS, d, 1)[0] : undefined
   const godziny = s.data ? wolneGodziny(s.data, d) : []
   const wTymMiesiacu = s.data?.startsWith(s.miesiac)
-  const brak = `W ${miesiacMiejscownik(s.miesiac)} nie ma już wolnych godzin`
+  const brak = !WAZNA_DO
+    ? `W ${miesiacMiejscownik(s.miesiac)} nie ma już wolnych godzin`
+    : WAZNA_DO < DZIS
+      ? `Oferta była ważna do ${dataKrotka(WAZNA_DO)}`
+      : `Oferta jest ważna do ${dataKrotka(WAZNA_DO)}. Do tego dnia nie ma wolnych godzin`
+  const najwczesniej = WAZNA_DO ? `Terminy do ${dataKrotka(WAZNA_DO)}, końca ważności oferty` : `Najwcześniej ${WYPRZEDZENIE} ${odmiana(WYPRZEDZENIE, 'godzinę', 'godziny', 'godzin')} od teraz`
 
   const inna = (
     <>Żadna godzina nie pasuje? <button type="button" className="link" onClick={() => idz('inna', { sprawdzone: false })}>Zaproponuj inną</button></>
@@ -35,7 +40,7 @@ export function Termin({ s, zmien, idz, wyslij, czeka, przeloz }: EkranProps & {
       nazwaKroku="Termin"
       tytul={przeloz ? 'Wybierz nowy termin' : 'Wybierz termin'}
       tytulTel={przeloz ? undefined : RODZAJ.nazwa}
-      opis={pusty ? brak : przeloz ? 'Obecny zwolni się, gdy potwierdzisz zmianę' : `Najwcześniej ${WYPRZEDZENIE} ${odmiana(WYPRZEDZENIE, 'godzinę', 'godziny', 'godzin')} od teraz`}
+      opis={pusty ? brak : przeloz ? 'Obecny zwolni się, gdy potwierdzisz zmianę' : najwczesniej}
       opisTel={pusty ? brak : obecny ? `Teraz: ${dzien(obecny.data)}, ${dataKrotka(obecny.data)}, ${obecny.godzina}` : opisRozmowy()}
       dopisek={obecny ? `Teraz: ${dzien(obecny.data)}, ${dataKrotka(obecny.data)}, ${obecny.godzina}` : opisRozmowy()}
       uklad="kalendarz"
