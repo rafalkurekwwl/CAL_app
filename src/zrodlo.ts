@@ -1,11 +1,13 @@
 import { Forma, Kontakt, Osoba, Profil, RODZAJ_Z_ADRESU, Rodzaj, pasujeZgloszenie } from './stan'
 
 export const HUB = import.meta.env.MODE === 'hub'
+const Z_ADRESU = new URLSearchParams(window.location.search).get('z')
 
 export interface Terminarz {
   dzis: string
   teraz: string
   ostatni: string
+  wazna_do?: string | null
   wyprzedzenie: number
   meet: string | null
   rodzaj: Rodzaj
@@ -56,7 +58,7 @@ async function wolaj<T>(metoda: string, sciezka: string, tresc?: unknown): Promi
 }
 
 export const hub = {
-  terminy: (r: string | null) => wolaj<Terminarz>('GET', `/terminy?${new URLSearchParams({ ...(RODZAJ_Z_ADRESU && { rodzaj: RODZAJ_Z_ADRESU }), ...(r && { r }) })}`),
+  terminy: (r: string | null) => wolaj<Terminarz>('GET', `/terminy?${new URLSearchParams({ ...(RODZAJ_Z_ADRESU && { rodzaj: RODZAJ_Z_ADRESU }), ...(r ? { r } : Z_ADRESU && { z: Z_ADRESU }) })}`),
   zgloszenie: (z: string) => wolaj<Omit<Kontakt, 'cel'>>('GET', `/zgloszenie/${encodeURIComponent(z)}`),
   rozmowa: (r: string) => wolaj<RozmowaZHub>('GET', `/${encodeURIComponent(r)}`),
   umow: (tresc: unknown) => wolaj<RozmowaZHub>('POST', '', tresc),

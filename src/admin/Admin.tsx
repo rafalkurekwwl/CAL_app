@@ -187,7 +187,7 @@ export function Admin() {
           : aktywny === 'rodzaje' ? <Rodzaje {...wspolne} />
             : aktywny === 'dostepnosc' ? <Dostepnosc {...wspolne} />
               : aktywny === 'profil' ? <ProfilStrony {...wspolne} />
-                : <Rozmowy u={u} rozmowy={rozmowy} odswiez={wczytaj} />}
+                : <Rozmowy key={id} u={u} rozmowy={rozmowy} odswiez={wczytaj} wskazana={id} />}
       </div>
     </main>
   )

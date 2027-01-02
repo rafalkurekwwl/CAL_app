@@ -39,8 +39,9 @@ function najblizsza(r: Rozmowa | undefined, dzis: string): string {
 
 const PUSTE: Record<Filtr, string> = { nadchodzace: 'Nowe rozmowy pojawią się tutaj', minione: 'Nie ma jeszcze zakończonych rozmów', odwolane: 'Nikt nie odwołał rozmowy' }
 
-export function Rozmowy({ u, rozmowy, odswiez }: { u: Ustawienia; rozmowy: Rozmowa[]; odswiez: () => Promise<void> }) {
-  const [filtr, setFiltr] = useState<Filtr>('nadchodzace')
+export function Rozmowy({ u, rozmowy, odswiez, wskazana }: { u: Ustawienia; rozmowy: Rozmowa[]; odswiez: () => Promise<void>; wskazana?: string }) {
+  const cel = rozmowy.find((r) => r.id === wskazana)
+  const [filtr, setFiltr] = useState<Filtr>(!cel ? 'nadchodzace' : cel.status === 'odwolana' ? 'odwolane' : trwaDo(cel) > teraz(u) ? 'nadchodzace' : 'minione')
   const [ponawiam, setPonawiam] = useState<string | null>(null)
   const [blad, setBlad] = useState(false)
   const [skopiowano, kopiuj] = useKopiuj()
@@ -73,7 +74,7 @@ export function Rozmowy({ u, rozmowy, odswiez }: { u: Ustawienia; rozmowy: Rozmo
             const zle = r.zadania.find((z) => z.stan === 'blad')
             const szczegoly = [r.rodzaj, r.forma === 'meet' ? `Google Meet${r.osoba ? ', 3 osoby' : ''}` : r.kontakt.telefon, filtr === 'odwolane' && r.powod].filter(Boolean).join(', ')
             return (
-              <div key={r.id} className="pozycja-listy">
+              <div key={r.id} className={`pozycja-listy${r.id === wskazana ? ' wskazana' : ''}`} ref={r.id === wskazana ? (el) => el?.scrollIntoView({ block: 'center' }) : undefined}>
                 <div className="kolumna odstep-3xs kiedy"><span className="wartosc">{dataPelna(r.data)}</span><span className="cichy">{zakres(r.godzina, r.minuty)}</span></div>
                 <div className="kolumna odstep-3xs reszta">
                   <span className="wartosc">{r.test && '[Test] '}{[r.kontakt.imie, r.kontakt.firma].filter(Boolean).join(', ')}</span>
