@@ -29,9 +29,9 @@ Przycisk Testy otwiera listę wszystkich stanów (1A do 3F, w tym 2H i 2I) i trz
 
 Na ekranie „Zanim porozmawiamy” pasujący e-mail i telefon skracają formularz. W prototypie działa na danych `anna@fabrykanaturalna.pl` i `601 234 567`. Docelowo Hub odpowiada wyłącznie tak albo nie, wymaga obu pól i ma limit prób.
 
-## Numer telefonu
+## Dane na stronie
 
-`MOJ_NUMER` w `src/stan.ts` jest pusty. Po wpisaniu numeru wracają: numer w kroku „Rozmowa”, w kalendarzu i na ekranie dnia rozmowy oraz przycisk „Kopiuję numer”.
+Nazwa rozmowy, opis, tematy, czas, formy, zdjęcie, podpis, strona www i numer telefonu przychodzą z Hub (`RODZAJ` i `PROFIL` w `src/stan.ts`). Wpisane tam wartości to przykład dla prototypu.
 
 ## Pliki
 
@@ -51,7 +51,8 @@ Na ekranie „Zanim porozmawiamy” pasujący e-mail i telefon skracają formula
 | Plik | Zawartość |
 |---|---|
 | `src/zrodlo.ts` | Zapytania do Hub |
-| `src/Start.tsx` | Otwarcie strony: zwykły adres, link osobisty `?z=`, link z maila `?r=` |
+| `src/Start.tsx` | Otwarcie strony: zwykły adres, link rodzaju rozmowy `/oferta-7k2m`, link osobisty `?z=`, link z maila `?r=` |
+| `admin.html`, `src/admin/` | Admin kalendarza, budowany do `packages/hub-php/kalendarz` (plansze „Admin 1” do „Admin 5”) |
 
 Opis API i zasad: `docs/rezerwacje.md` w APP_mail.
 

@@ -60,6 +60,7 @@ h2:focus { outline: none; }
 .gora { gap: var(--spacing-2xl); }
 .gora.uk-kalendarz { gap: var(--spacing-xl); }
 .gora-tel, .tylko-tel { display: none; }
+.laduje .panel-gora, .laduje .gora-tel { visibility: hidden; }
 
 .maly { display: inline-flex; align-items: center; justify-content: center; gap: var(--spacing-2xs); height: var(--spacing-avatar-m); padding: 0 var(--spacing-s); flex-shrink: 0; border: 1px solid var(--color-border-default); border-radius: var(--radius-s); transition: background-color 160ms; }
 .maly svg { width: var(--spacing-icon-s); height: var(--spacing-icon-s); }

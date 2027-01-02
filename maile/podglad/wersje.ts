@@ -10,9 +10,15 @@ const TELEFON: Rozmowa = {
   strona: 'fabrykanaturalna.pl',
   poprzedni: null,
   umawia: null,
+  rodzaj: null,
+  autor: 'Rafał Kurek',
+  podpis: 'Strategia marki i strony www',
+  www: 'rafalkurek.pl',
+  przypomnienie_o: '09:00',
   adres: 'https://hub.rafalkurek.co/rozmowa/przyklad',
 }
 const MEET: Rozmowa = { ...TELEFON, telefon: null }
+const OFERTA: Rozmowa = { ...MEET, rodzaj: 'Rozmowa o ofercie', godzina: '10:30', minuty: 30, temat: 'Zakres i etapy' }
 const GOSC: Rozmowa = { ...MEET, umawia: 'Anna Nowak' }
 const PONIEDZIALEK = { data: '2026-12-21' }
 const NOWY = { data: '2027-01-07', godzina: '14:00', poprzedni: { data: '2026-12-15', godzina: '14:30' } }
@@ -36,6 +42,8 @@ export const GRUPY: { nazwa: string; wersje: Wersja[] }[] = [
       w('Telefon', 'potwierdzenie', TELEFON),
       w('Google Meet', 'potwierdzenie', MEET),
       w('Druga osoba', 'potwierdzenie', GOSC),
+      w('Rozmowa o ofercie', 'potwierdzenie', OFERTA),
+      w('Rozmowa o ofercie, telefon', 'potwierdzenie', { ...OFERTA, telefon: TELEFON.telefon }),
       w('Rozmowa w poniedziałek', 'potwierdzenie', { ...TELEFON, ...PONIEDZIALEK }),
       w('Rezerwacja dzień wcześniej', 'potwierdzenie', { ...TELEFON, temat: null, strona: null }, { data: '2026-12-14', godzina: '11:20' }),
     ],
@@ -46,6 +54,7 @@ export const GRUPY: { nazwa: string; wersje: Wersja[] }[] = [
       w('Telefon', 'przypomnienie', TELEFON, RANO),
       w('Google Meet', 'przypomnienie', MEET, RANO),
       w('Druga osoba', 'przypomnienie', GOSC, RANO),
+      w('Rozmowa o ofercie', 'przypomnienie', OFERTA, RANO),
       w('Rozmowa w poniedziałek', 'przypomnienie', { ...TELEFON, ...PONIEDZIALEK }, PIATEK),
     ],
   },

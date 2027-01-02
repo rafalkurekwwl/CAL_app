@@ -29,11 +29,12 @@ export const miesiac = (m: string) => MIESIACE[numerMiesiaca(m)]
 export const miesiacMiejscownik = (m: string) => MIESIACE_MIEJSC[numerMiesiaca(m)]
 
 export const minuty = (g: string) => Number(g.slice(0, 2)) * 60 + Number(g.slice(3, 5))
-export const koniec = (g: string, ile = 15) => {
+export const koniec = (g: string, ile: number) => {
   const m = minuty(g) + ile
   return `${pad(Math.floor(m / 60))}:${pad(m % 60)}`
 }
-export const zakres = (g: string) => `${g} do ${koniec(g)}`
+export const zakres = (g: string, ile: number) => `${g} do ${koniec(g, ile)}`
+export const odmiana = (n: number, jeden: string, kilka: string, wiele: string) => (n === 1 ? jeden : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? kilka : wiele)
 
 export function tygodnie(m: string): (string | null)[][] {
   const pierwszy = zKlucza(`${m}-01`)

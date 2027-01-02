@@ -16,6 +16,11 @@ export interface Rozmowa {
   strona: string | null
   poprzedni: { data: string; godzina: string } | null
   umawia: string | null
+  rodzaj: string | null
+  autor: string
+  podpis: string
+  www: string
+  przypomnienie_o: string
   adres: string
 }
 
@@ -47,11 +52,15 @@ export function zlozMail(typ: Typ, r: Rozmowa, teraz: { data: string; godzina: s
     temat_rozmowy: r.temat ?? '',
     strona: r.strona ?? '',
     umawia: r.umawia ?? '',
+    rodzaj: r.rodzaj ?? '',
+    autor: r.autor,
+    podpis: r.podpis,
+    www: r.www,
     poprzedni: typ === 'przelozenie' && r.poprzedni ? `${dataPelna(r.poprzedni.data)}, ${r.poprzedni.godzina}` : '',
     zmiana: r.umawia || typ === 'odwolanie' ? '' : dataKrotka(plusDni(r.data, -1)),
     odwolanie: typ === 'odwolanie' ? 'tak' : '',
     kiedy: slowoKiedy(r.data, teraz.data),
-    przypomnienie: opisPrzypomnienia(r.data, kiedyPrzypomniec(r.data, teraz)),
+    przypomnienie: opisPrzypomnienia(r.data, kiedyPrzypomniec(r.data, teraz, r.przypomnienie_o)),
     link_kalendarz: `${r.adres}#kalendarz`,
     link_przeloz: `${r.adres}#przeloz`,
     link_odwolaj: `${r.adres}#odwolaj`,

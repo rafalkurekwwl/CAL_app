@@ -1,11 +1,10 @@
 import { useEffect, useState } from 'react'
 import App, { zRozmowy } from './App'
-import { Ekran, Stan, poczatek, ustawMeet, wczytaj } from './stan'
+import { Ekran, Stan, poczatek, PROFIL, RODZAJ, ustawStrone, wczytaj } from './stan'
 import { DZIS, ustawTerminarz } from './terminy'
 import { Akcja, Uklad } from './ui'
 import { BladHub, RozmowaZHub, hub } from './zrodlo'
 
-const STRONA = 'https://rafalkurek.pl'
 const brakuje = (e: unknown) => {
   if (e instanceof BladHub && e.kod === 'BRAK') return null
   throw e
@@ -19,9 +18,10 @@ async function otworz(): Promise<{ start: Stan; z: string | null }> {
   const token = wAdresie ?? zapis.rezerwacja?.token ?? null
   const z = adres.get('z')
   const rozmowa: RozmowaZHub | null = token ? await hub.rozmowa(token).catch(brakuje) : null
-  const t = await hub.terminy(rozmowa?.mozna_zmienic ? rozmowa.token : null)
+  const t = await hub.terminy(rozmowa?.token ?? null)
   ustawTerminarz(t)
-  ustawMeet(t.meet)
+  ustawStrone(t)
+  document.title = `${RODZAJ.nazwa}, ${PROFIL.imie}`
   if (rozmowa) {
     const s: Stan = { ...poczatek(true), ...zRozmowy(rozmowa) }
     const nowa: Stan = { ...poczatek(true), kontakt: s.kontakt, temat: s.temat, rozpoznane: s.rozpoznane, znaZgloszenie: !s.rozpoznane, poprzednia: rozmowa.token, forma: s.forma, osoba: s.osoba }
@@ -53,7 +53,7 @@ export function Start() {
       },
       (e) => {
         if (!wazne) return
-        if (e instanceof BladHub && e.kod === 'WYLACZONE') location.replace(STRONA)
+        if (e instanceof BladHub && e.kod === 'WYLACZONE') location.replace(`https://${e.www ?? PROFIL.www}`)
         else setBlad(true)
       },
     )
@@ -63,7 +63,7 @@ export function Start() {
   }, [proba])
   if (stan) return <App start={stan.start} z={stan.z} />
   return (
-    <Uklad id="termin" tytul="Wybierz termin" tytulTel="Rozmowa wstępna" dopisek="15 minut, telefon albo Google Meet" uklad="kalendarz"
+    <Uklad id="termin" laduje tytul="Wybierz termin" uklad="kalendarz"
       dol={<Akcja nazwa="Sprawdzam wolne terminy" wylaczony={!blad} blad={blad && 'Brak połączenia. Terminy nie są jeszcze widoczne.'} onClick={() => setProba((n) => n + 1)} />}
     />
   )

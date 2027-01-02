@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { dataKrotka, dataPelna, plusDni, zakres } from '../daty'
 import { Akcja, Fakty, Kropki, Potwierdzone, Uklad } from '../ui'
-import { LINK_MEET, MOJ_NUMER, POWODY } from '../stan'
+import { LINK_MEET, POWODY, PROFIL, RODZAJ } from '../stan'
 import { DZIS, TERAZ } from '../terminy'
 import { kiedyPrzypomniec, opisPrzypomnienia } from '../../maile/przypomnienie'
 import { linkGoogle, linkOutlook, pobierzIcs } from '../kalendarz'
@@ -47,7 +47,7 @@ export function Gotowe({ s, zmien, idz }: EkranProps) {
   const kroki = [
     ...(przypomnienie ? [['Przypomnienie', przypomnienie === 'W piątek' ? 'Przyjdzie mailem w piątek' : 'Przyjdzie mailem dzień przed rozmową']] : []),
     ['Przygotowanie', 'Czytam Twoje odpowiedzi i oglądam stronę'],
-    ['Rozmowa', meet ? `Łączymy się przez link o ${r.godzina}` : MOJ_NUMER ? `Dzwonię o ${r.godzina} z numeru ${MOJ_NUMER}` : `Dzwonię o ${r.godzina}`],
+    ['Rozmowa', meet ? `Łączymy się przez link o ${r.godzina}` : PROFIL.telefon ? `Dzwonię o ${r.godzina} z numeru ${PROFIL.telefon}` : `Dzwonię o ${r.godzina}`],
   ]
   const zamknij = () => zmien({ menu: false })
 
@@ -91,7 +91,7 @@ export function Gotowe({ s, zmien, idz }: EkranProps) {
     >
       <div className="ramka wierszami">
         <div className="wiersz tylko-tel">
-          <div className="kolumna odstep-3xs"><span className="podpowiedz">{dataPelna(r.data)}</span><span className="tekst-m">{zakres(r.godzina)}</span></div>
+          <div className="kolumna odstep-3xs"><span className="podpowiedz">{dataPelna(r.data)}</span><span className="tekst-m">{zakres(r.godzina, RODZAJ.minuty)}</span></div>
           <Potwierdzone rozmiar={24} />
         </div>
         <div className="wiersz pierwszy">
@@ -167,18 +167,18 @@ export function DzienRozmowy({ s }: EkranProps) {
     <Uklad
       id="dzien"
       tytul={`Rozmawiamy dziś o ${r.godzina}`}
-      opis={MOJ_NUMER ? 'Coś wypadło? Napisz SMS, a ustalimy nowy termin' : 'Coś wypadło? Odpowiedz na mail z potwierdzeniem'}
+      opis={PROFIL.telefon ? 'Coś wypadło? Napisz SMS, a ustalimy nowy termin' : 'Coś wypadło? Odpowiedz na mail z potwierdzeniem'}
       stopka="Zmiana przez stronę była możliwa do końca wczorajszego dnia"
       panel={<Fakty termin={r} forma={r.forma} osoba={r.osoba} status="potwierdzony" />}
       dol={
         meet ? <Akcja nazwa="Dołączam do rozmowy" href={`https://${LINK_MEET}`} />
-          : MOJ_NUMER ? <Akcja nazwa={skopiowano ? 'Numer skopiowany' : 'Kopiuję numer'} onClick={() => kopiuj(MOJ_NUMER)} />
-            : <Akcja nazwa="Wracam na stronę" href="https://rafalkurek.pl" />
+          : PROFIL.telefon ? <Akcja nazwa={skopiowano ? 'Numer skopiowany' : 'Kopiuję numer'} onClick={() => kopiuj(PROFIL.telefon)} />
+            : <Akcja nazwa="Wracam na stronę" href={`https://${PROFIL.www}`} />
       }
     >
       <div className="ramka wierszami">
         <div className="kolumna odstep-3xs"><span className="podpowiedz">{meet ? 'Link do rozmowy' : 'Zadzwonię na numer'}</span><span className="tekst-m">{meet ? LINK_MEET : s.kontakt.telefon}</span></div>
-        {MOJ_NUMER && <div className="kolumna odstep-3xs"><span className="podpowiedz">Mój numer</span><span className="tekst-m">{MOJ_NUMER}</span></div>}
+        {PROFIL.telefon && <div className="kolumna odstep-3xs"><span className="podpowiedz">Mój numer</span><span className="tekst-m">{PROFIL.telefon}</span></div>}
       </div>
     </Uklad>
   )

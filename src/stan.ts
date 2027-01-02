@@ -74,8 +74,45 @@ export const SKLANIA = ['Klienci porównują nas ceną, choć oferujemy więcej'
 export const POWODY = ['Zmieniły się priorytety', 'Wybraliśmy inne rozwiązanie', 'Budżet', 'Inny powód']
 export const PORY = ['9 do 12', '12 do 14', 'Po 15']
 export let LINK_MEET = 'meet.google.com/rkx-pqmt-zwa'
-export const ustawMeet = (link: string | null) => { LINK_MEET = link ?? '' }
-export const MOJ_NUMER: string = ''
+
+export interface Rodzaj {
+  nazwa: string
+  opis: string
+  tematy: string[]
+  minuty: number
+  formy: Forma[]
+  wstepna: boolean
+}
+
+export interface Profil {
+  imie: string
+  podpis: string
+  www: string
+  telefon: string
+  zdjecie: string | null
+}
+
+export let RODZAJ: Rodzaj = {
+  nazwa: 'Rozmowa wstępna',
+  opis: 'Opowiadasz, co ma się zmienić w firmie. Mówię wprost, czy to projekt dla mnie i jaki jest kolejny krok.',
+  tematy: TEMATY,
+  minuty: 15,
+  formy: ['telefon', 'meet'],
+  wstepna: true,
+}
+export let PROFIL: Profil = { imie: 'Rafał Kurek', podpis: 'Strategia marki i strony www', www: 'rafalkurek.pl', telefon: '', zdjecie: null }
+export let WYPRZEDZENIE = 24
+
+export function ustawStrone(t: { meet: string | null; rodzaj: Rodzaj; profil: Profil; wyprzedzenie: number }) {
+  LINK_MEET = t.meet ?? ''
+  RODZAJ = t.rodzaj
+  PROFIL = t.profil
+  WYPRZEDZENIE = t.wyprzedzenie
+}
+export const opisRozmowy = () => `${RODZAJ.minuty} minut, ${RODZAJ.formy.map((f) => (f === 'meet' ? 'Google Meet' : 'telefon')).join(' albo ')}`
+
+const koncowka = window.location.pathname.split('/').filter(Boolean).pop() ?? ''
+export const RODZAJ_Z_ADRESU = import.meta.env.MODE === 'hub' && /^[a-z0-9-]{3,60}$/.test(koncowka) && koncowka !== 'rozmowa' ? koncowka : null
 
 export const poczatek = (znaZgloszenie = true): Stan => ({
   ekran: 'termin',
@@ -86,7 +123,7 @@ export const poczatek = (znaZgloszenie = true): Stan => ({
   miesiac: PIERWSZY_MIESIAC,
   data: null,
   godzina: null,
-  forma: 'telefon',
+  forma: RODZAJ.formy[0],
   temat: null,
   kontakt: znaZgloszenie ? ZE_ZGLOSZENIA : PUSTY_KONTAKT,
   dodaje: false,
@@ -155,7 +192,7 @@ export const POKAZY: { grupa: string; stany: { nazwa: string; stan: () => Stan }
   },
 ]
 
-const KLUCZ = import.meta.env.MODE === 'hub' ? 'rozmowa-v1' : 'cal-app-v2'
+const KLUCZ = import.meta.env.MODE === 'hub' ? `rozmowa-v1${RODZAJ_Z_ADRESU ? `:${RODZAJ_Z_ADRESU}` : ''}` : 'cal-app-v2'
 
 export function wczytaj(): Stan {
   try {

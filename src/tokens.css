@@ -47,6 +47,8 @@
   --container-calendar: 384px;
   --container-card: 802px;
   --container-side: 320px;
+  --container-column: 312px;
+  --container-default: 1320px;
   --container-card-height: 720px;
   --spacing-3xs: 2px;
   --spacing-2xs: 4px;
@@ -55,6 +57,8 @@
   --spacing-m: 16px;
   --spacing-icon-s: 16px;
   --spacing-icon-m: 18px;
+  --spacing-icon-l: 20px;
+  --spacing-button-s-x: 16px;
   --spacing-button-l-y: 18px;
   --spacing-l: 24px;
   --spacing-icon-xl: 24px;

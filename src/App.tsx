@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { COS_INNEGO, Ekran, Kontakt, Stan, poczatek, ustawMeet, wczytaj, zapisz } from './stan'
+import { COS_INNEGO, Ekran, Kontakt, RODZAJ, RODZAJ_Z_ADRESU, Stan, poczatek, ustawStrone, wczytaj, zapisz } from './stan'
 import { BladHub, HUB, RozmowaZHub, hub } from './zrodlo'
 import { Testy } from './Testy'
 import { ustawTerminarz } from './terminy'
@@ -53,7 +53,7 @@ export const zRozmowy = (r: RozmowaZHub): Partial<Stan> => ({
 const odswiez = async (token: string | null) => {
   const t = await hub.terminy(token)
   ustawTerminarz(t)
-  ustawMeet(t.meet)
+  ustawStrone(t)
 }
 
 export default function App({ start, z = null }: { start?: Stan; z?: string | null }) {
@@ -112,7 +112,7 @@ export default function App({ start, z = null }: { start?: Stan; z?: string | nu
     } catch (e) {
       const kod = e instanceof BladHub ? e.kod : 'SIEC'
       if (kod === 'ZAJETE') {
-        await odswiez(biezacy.current.rezerwacja?.token ?? null).catch(() => undefined)
+        await odswiez(biezacy.current.rezerwacja?.token ?? biezacy.current.poprzednia).catch(() => undefined)
         setS((p) => ({ ...p, sprawdzone: false, ekran: 'zajety' }))
       } else setS((p) => ({ ...p, blad: true, komunikat: KOMUNIKATY[kod] ?? null }))
     } finally {
@@ -126,10 +126,10 @@ export default function App({ start, z = null }: { start?: Stan; z?: string | nu
     const klucz = p.klucz ?? crypto.randomUUID()
     setS((v) => ({ ...v, klucz, data, godzina }))
     void wHub(async () => {
-      const temat = p.znaZgloszenie ? p.temat : p.sklania === COS_INNEGO ? p.kontakt.cel : p.sklania
+      const temat = p.znaZgloszenie || !RODZAJ.wstepna ? p.temat : p.sklania === COS_INNEGO ? p.kontakt.cel : p.sklania
       const r = token && p.ekran !== 'dane'
         ? await hub.zmien(token, { data, godzina })
-        : await hub.umow({ klucz: `${klucz}-${data}-${godzina.replace(':', '')}`, data, godzina, forma: p.forma, kontakt: p.kontakt, temat: temat ?? '', osoba: p.forma === 'meet' ? p.osoba : null, z, r: p.poprzednia })
+        : await hub.umow({ klucz: `${klucz}-${data}-${godzina.replace(':', '')}`, data, godzina, forma: p.forma, kontakt: p.kontakt, temat: temat ?? '', osoba: p.forma === 'meet' ? p.osoba : null, z, r: p.poprzednia, rodzaj: RODZAJ_Z_ADRESU })
       return { ...zRozmowy(r), ekran: 'gotowe', przelozony: !!token }
     })
   }
@@ -161,7 +161,7 @@ export default function App({ start, z = null }: { start?: Stan; z?: string | nu
     if (!HUB) return wyslij(() => idz('wyslana'))
     const p = biezacy.current
     void wHub(async () => {
-      await hub.propozycja({ kontakt: p.kontakt, dni: p.dni, pora: p.pora, uwagi: p.uwagi })
+      await hub.propozycja({ kontakt: p.kontakt, dni: p.dni, pora: p.pora, uwagi: p.uwagi, r: p.poprzednia, rodzaj: RODZAJ_Z_ADRESU })
       return { ekran: 'wyslana' }
     })
   }
@@ -177,8 +177,9 @@ export default function App({ start, z = null }: { start?: Stan; z?: string | nu
 
   const wspolne: EkranProps = { s, zmien, idz, wyslij, czeka }
   const nowy = () => {
+    const token = biezacy.current.rezerwacja?.token ?? null
     setS((p) => ({ ...poczatek(p.znaZgloszenie), kontakt: p.kontakt, temat: p.temat, rozpoznane: p.rozpoznane, sklania: p.sklania, forma: p.forma, osoba: p.osoba, grudzienPelny: p.grudzienPelny, poprzednia: p.rezerwacja?.token ?? null }))
-    if (HUB) void odswiez(null).then(() => setPokaz((n) => n + 1), () => undefined)
+    if (HUB) void odswiez(token).then(() => setPokaz((n) => n + 1), () => undefined)
   }
 
   return (

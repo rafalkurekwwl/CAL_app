@@ -5,7 +5,7 @@ Dzień dobry,
 {{tresc}}
 {{^odwolanie}}
 
-Rozmowa: {{#telefon}}telefoniczna{{/telefon}}{{^telefon}}Google Meet{{/telefon}}, {{minuty}} minut
+Rozmowa: {{#rodzaj}}{{rodzaj}}, {{#telefon}}telefon{{/telefon}}{{/rodzaj}}{{^rodzaj}}{{#telefon}}telefoniczna{{/telefon}}{{/rodzaj}}{{^telefon}}Google Meet{{/telefon}}, {{minuty}} minut
 {{#telefon}}Dzwonię na numer: {{telefon}}{{/telefon}}{{^telefon}}Link: https://{{meet}}{{/telefon}}{{#umawia}}
 Umawia: {{umawia}}{{/umawia}}{{#temat_rozmowy}}
 Temat: {{temat_rozmowy}}{{/temat_rozmowy}}{{#poprzedni}}
@@ -25,6 +25,6 @@ Odwołaj: {{link_odwolaj}}
 
 Pytanie? Wystarczy odpowiedzieć na ten mail.
 
-Rafał Kurek
-Strategia marki i strony www
-https://rafalkurek.pl
+{{autor}}
+{{podpis}}
+https://{{www}}
