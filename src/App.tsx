@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { COS_INNEGO, Ekran, Kontakt, RODZAJ, RODZAJ_Z_ADRESU, Stan, poczatek, ustawStrone, wczytaj, zapisz } from './stan'
+import { COS_INNEGO, Ekran, Kontakt, RODZAJ, RODZAJ_Z_ADRESU, Stan, poczatek, ustawStrone, wczytaj, zakryte, zapisz } from './stan'
 import { BladHub, HUB, RozmowaZHub, hub } from './zrodlo'
 import { Testy } from './Testy'
 import { ustawTerminarz } from './terminy'
@@ -130,7 +130,8 @@ export default function App({ start, z = null }: { start?: Stan; z?: string | nu
       const r = token && p.ekran !== 'dane'
         ? await hub.zmien(token, { data, godzina })
         : await hub.umow({ klucz: `${klucz}-${data}-${godzina.replace(':', '')}`, data, godzina, forma: p.forma, kontakt: p.kontakt, temat: temat ?? '', osoba: p.forma === 'meet' ? p.osoba : null, z, r: p.poprzednia, rodzaj: RODZAJ_Z_ADRESU })
-      return { ...zRozmowy(r), ekran: 'gotowe', przelozony: !!token }
+      const zHub = zRozmowy(r)
+      return { ...zHub, kontakt: token || zakryte(p.kontakt.email) || zakryte(p.kontakt.telefon) ? zHub.kontakt : { ...p.kontakt, cel: '' }, ekran: 'gotowe', przelozony: !!token }
     })
   }
 
@@ -161,7 +162,7 @@ export default function App({ start, z = null }: { start?: Stan; z?: string | nu
     if (!HUB) return wyslij(() => idz('wyslana'))
     const p = biezacy.current
     void wHub(async () => {
-      await hub.propozycja({ kontakt: p.kontakt, dni: p.dni, pora: p.pora, uwagi: p.uwagi, r: p.poprzednia, rodzaj: RODZAJ_Z_ADRESU })
+      await hub.propozycja({ kontakt: p.kontakt, dni: p.dni, pora: p.pora, uwagi: p.uwagi, z, r: p.poprzednia, rodzaj: RODZAJ_Z_ADRESU })
       return { ekran: 'wyslana' }
     })
   }
