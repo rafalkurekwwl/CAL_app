@@ -1,4 +1,4 @@
-import { Forma, Kontakt, Osoba, pasujeZgloszenie } from './stan'
+import { Forma, Kontakt, Osoba, Profil, RODZAJ_Z_ADRESU, Rodzaj, pasujeZgloszenie } from './stan'
 
 export const HUB = import.meta.env.MODE === 'hub'
 
@@ -6,7 +6,10 @@ export interface Terminarz {
   dzis: string
   teraz: string
   ostatni: string
+  wyprzedzenie: number
   meet: string | null
+  rodzaj: Rodzaj
+  profil: Profil
   wolne: Record<string, string[]>
 }
 
@@ -27,7 +30,7 @@ export interface RozmowaZHub {
 }
 
 export class BladHub extends Error {
-  constructor(public kod: string) {
+  constructor(public kod: string, public www?: string) {
     super(kod)
   }
 }
@@ -43,7 +46,7 @@ async function wolaj<T>(metoda: string, sciezka: string, tresc?: unknown): Promi
       body: tresc === undefined ? undefined : JSON.stringify(tresc),
     })
     const dane = await res.json()
-    if (!res.ok) throw new BladHub(typeof dane?.blad === 'string' ? dane.blad : 'SERWER')
+    if (!res.ok) throw new BladHub(typeof dane?.blad === 'string' ? dane.blad : 'SERWER', dane?.www)
     return dane as T
   } catch (e) {
     throw e instanceof BladHub ? e : new BladHub('SIEC')
@@ -53,7 +56,7 @@ async function wolaj<T>(metoda: string, sciezka: string, tresc?: unknown): Promi
 }
 
 export const hub = {
-  terminy: (r: string | null) => wolaj<Terminarz>('GET', `/terminy${r ? `?r=${encodeURIComponent(r)}` : ''}`),
+  terminy: (r: string | null) => wolaj<Terminarz>('GET', `/terminy?${new URLSearchParams({ ...(RODZAJ_Z_ADRESU && { rodzaj: RODZAJ_Z_ADRESU }), ...(r && { r }) })}`),
   zgloszenie: (z: string) => wolaj<Omit<Kontakt, 'cel'>>('GET', `/zgloszenie/${encodeURIComponent(z)}`),
   rozmowa: (r: string) => wolaj<RozmowaZHub>('GET', `/${encodeURIComponent(r)}`),
   umow: (tresc: unknown) => wolaj<RozmowaZHub>('POST', '', tresc),

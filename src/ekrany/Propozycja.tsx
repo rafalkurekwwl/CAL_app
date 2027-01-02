@@ -1,5 +1,5 @@
 import { Akcja, Pole, PolaKontaktu, Segment, Tabela, Uklad, Wybor, pokazBlad } from '../ui'
-import { PORY, bledyKontaktu } from '../stan'
+import { PORY, PROFIL, RODZAJ, bledyKontaktu } from '../stan'
 import { EkranProps } from '../App'
 
 const DNI = [
@@ -15,7 +15,7 @@ export function InnaGodzina({ s, zmien, czeka, zaproponuj, wroc }: EkranProps & 
   const bladDni = s.sprawdzone && !s.dni.length
   const bladPory = s.sprawdzone && !s.pora
   const bledy = s.sprawdzone ? bledyKontaktu(k, 'telefon') : {}
-  const dane = <>Dane wykorzystam do odpowiedzi. <a className="link" href="https://rafalkurek.pl" target="_blank" rel="noreferrer">Polityka prywatności</a></>
+  const dane = <>Dane wykorzystam do odpowiedzi. <a className="link" href={`https://${PROFIL.www}`} target="_blank" rel="noreferrer">Polityka prywatności</a></>
 
   const dalej = () => {
     if (!s.dni.length || !s.pora || Object.keys(bledyKontaktu(k, 'telefon')).length) {
@@ -57,7 +57,7 @@ export function Wyslana({ s }: EkranProps) {
   const wiersze: [string, string][] = [
     ['Dni', DNI.filter((d) => s.dni.includes(d.nr)).map((d) => d.nazwa).join(', ')],
     ['Pora', s.pora ?? ''],
-    ['Rozmowa', '15 minut'],
+    ['Rozmowa', `${RODZAJ.minuty} minut`],
   ]
   return (
     <Uklad
@@ -66,7 +66,7 @@ export function Wyslana({ s }: EkranProps) {
       opis={`W ciągu 24 godzin wyślę termin na ${s.kontakt.email}`}
       stopka="Możesz zamknąć tę stronę"
       mocny
-      dol={<Akcja nazwa="Wracam na stronę" href="https://rafalkurek.pl" />}
+      dol={<Akcja nazwa="Wracam na stronę" href={`https://${PROFIL.www}`} />}
     >
       <Tabela wiersze={wiersze} />
     </Uklad>

@@ -1,4 +1,5 @@
-import { dataKrotka, dataPelna, dzien, dzienBiernik, miesiac, miesiacMiejscownik, plusMiesiace, tygodnie, wielka } from '../daty'
+import { dataKrotka, dataPelna, dzien, dzienBiernik, miesiac, miesiacMiejscownik, odmiana, plusMiesiace, tygodnie, wielka } from '../daty'
+import { RODZAJ, WYPRZEDZENIE, opisRozmowy } from '../stan'
 import { Akcja, Ikona, Uklad, Wybor } from '../ui'
 import { DZIS, Dostepnosc, OSTATNI_MIESIAC, PIERWSZY_MIESIAC, miesiacMaTerminy, najblizsze, wolneGodziny } from '../terminy'
 import { EkranProps } from '../App'
@@ -33,10 +34,10 @@ export function Termin({ s, zmien, idz, wyslij, czeka, przeloz }: EkranProps & {
       krok={przeloz ? undefined : 1}
       nazwaKroku="Termin"
       tytul={przeloz ? 'Wybierz nowy termin' : 'Wybierz termin'}
-      tytulTel={przeloz ? undefined : 'Rozmowa wstępna'}
-      opis={pusty ? brak : przeloz ? 'Obecny zwolni się, gdy potwierdzisz zmianę' : 'Najwcześniej 24 godziny od teraz'}
-      opisTel={pusty ? brak : obecny ? `Teraz: ${dzien(obecny.data)}, ${dataKrotka(obecny.data)}, ${obecny.godzina}` : '15 minut, telefon albo Google Meet'}
-      dopisek={obecny ? `Teraz: ${dzien(obecny.data)}, ${dataKrotka(obecny.data)}, ${obecny.godzina}` : '15 minut, telefon albo Google Meet'}
+      tytulTel={przeloz ? undefined : RODZAJ.nazwa}
+      opis={pusty ? brak : przeloz ? 'Obecny zwolni się, gdy potwierdzisz zmianę' : `Najwcześniej ${WYPRZEDZENIE} ${odmiana(WYPRZEDZENIE, 'godzinę', 'godziny', 'godzin')} od teraz`}
+      opisTel={pusty ? brak : obecny ? `Teraz: ${dzien(obecny.data)}, ${dataKrotka(obecny.data)}, ${obecny.godzina}` : opisRozmowy()}
+      dopisek={obecny ? `Teraz: ${dzien(obecny.data)}, ${dataKrotka(obecny.data)}, ${obecny.godzina}` : opisRozmowy()}
       uklad="kalendarz"
       stopka={przeloz ? zostaw : inna}
       dol={akcja()}

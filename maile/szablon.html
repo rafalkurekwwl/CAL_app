@@ -41,7 +41,7 @@ a[x-apple-data-detectors] { color: inherit !important; text-decoration: none !im
 <table role="presentation" cellpadding="0" cellspacing="0" border="0">
 <tr>
 <td width="48" valign="middle" style="width:48px;"><img src="{{awatar}}" width="48" height="48" alt="" style="width:48px;height:48px;"></td>
-<td valign="middle" style="padding-left:12px;font-size:15px;line-height:20px;color:#090909;">Rafał Kurek<br><span style="font-size:14px;line-height:16px;color:#6B6B69;">Strategia marki i strony www</span></td>
+<td valign="middle" style="padding-left:12px;font-size:15px;line-height:20px;color:#090909;">{{autor}}<br><span style="font-size:14px;line-height:16px;color:#6B6B69;">{{podpis}}</span></td>
 </tr>
 </table>
 
@@ -62,7 +62,7 @@ a[x-apple-data-detectors] { color: inherit !important; text-decoration: none !im
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="font-size:15px;line-height:22px;">
 <tr>
 <td class="etykieta" valign="top" style="padding:0 16px 8px 0;color:#6B6B69;white-space:nowrap;">Rozmowa</td>
-<td valign="top" align="right" style="padding:0 0 8px;color:#090909;">{{#telefon}}Telefoniczna{{/telefon}}{{^telefon}}Google Meet{{/telefon}}, {{minuty}} minut</td>
+<td valign="top" align="right" style="padding:0 0 8px;color:#090909;">{{#rodzaj}}{{rodzaj}}, {{#telefon}}telefon{{/telefon}}{{/rodzaj}}{{^rodzaj}}{{#telefon}}Telefoniczna{{/telefon}}{{/rodzaj}}{{^telefon}}Google Meet{{/telefon}}, {{minuty}} minut</td>
 </tr>
 {{#telefon}}
 <tr>
@@ -121,7 +121,7 @@ a[x-apple-data-detectors] { color: inherit !important; text-decoration: none !im
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="font-size:14px;line-height:20px;">
 <tr>
 <td class="pod" align="left" valign="top" style="color:#6B6B69;">Pytanie? Wystarczy odpowiedzieć na ten mail.</td>
-<td class="pod pod-dalej" align="right" valign="top"><a href="https://rafalkurek.pl" style="color:#090909;text-decoration:underline;text-underline-offset:3px;">rafalkurek.pl</a></td>
+<td class="pod pod-dalej" align="right" valign="top"><a href="https://{{www}}" style="color:#090909;text-decoration:underline;text-underline-offset:3px;">{{www}}</a></td>
 </tr>
 </table>
 </td></tr>

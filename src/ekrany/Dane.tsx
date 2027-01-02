@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { dataPelna, dzienBiernik, zakres } from '../daty'
 import { Akcja, Fakty, Kropki, PolaKontaktu, Potwierdzone, Segment, Tabela, Uklad, Wybor, pokazBlad } from '../ui'
 import { DZIS, najblizsze } from '../terminy'
-import { COS_INNEGO, Forma, Kontakt, LINK_MEET, SKLANIA, TEMATY, bledyKontaktu, poprawnyEmail } from '../stan'
+import { COS_INNEGO, Forma, Kontakt, LINK_MEET, PROFIL, RODZAJ, SKLANIA, bledyKontaktu, poprawnyEmail } from '../stan'
 import { rozpoznaj } from '../zrodlo'
 import { EkranProps } from '../App'
 
@@ -10,6 +10,7 @@ const ILE = ['', 'jedno pole', 'dwa pola', 'trzy pola']
 const BRAK = 'Brak połączenia. Termin nie jest jeszcze umówiony.'
 
 function FormaRozmowy({ s, zmien }: Pick<EkranProps, 's' | 'zmien'>) {
+  if (RODZAJ.formy.length === 1) return <span>{s.osoba ? 'We troje rozmawiamy na Google Meet' : RODZAJ.formy[0] === 'meet' ? 'Rozmawiamy na Google Meet. Link przyjdzie mailem' : 'Rozmawiamy przez telefon. Dzwonię ja'}</span>
   const wybierz = (forma: Forma) => zmien({ forma, dodaje: false, sprawdzone: s.znaZgloszenie ? false : s.sprawdzone })
   return (
     <div className="kolumna odstep-xs" role="group">
@@ -21,6 +22,11 @@ function FormaRozmowy({ s, zmien }: Pick<EkranProps, 's' | 'zmien'>) {
       />
     </div>
   )
+}
+
+function Temat({ s, zmien }: Pick<EkranProps, 's' | 'zmien'>) {
+  if (!RODZAJ.tematy.length) return null
+  return <Kropki pytanie="Wybierz temat rozmowy (opcjonalnie)" opcje={RODZAJ.tematy} wybrana={s.temat} onWybor={(temat) => zmien({ temat })} />
 }
 
 function DrugaOsoba({ s, zmien, dodaj }: Pick<EkranProps, 's' | 'zmien'> & { dodaj: () => void }) {
@@ -102,7 +108,7 @@ export function Dane({ s, zmien, idz, wyslij, czeka, umow }: EkranProps & { umow
   const wspolne = {
     id: 'dane',
     krok: 2 as const,
-    opisTel: ile ? undefined : `${dataPelna(s.data)}, ${zakres(s.godzina)}`,
+    opisTel: ile ? undefined : `${dataPelna(s.data)}, ${zakres(s.godzina, RODZAJ.minuty)}`,
     wstecz: { nazwa: 'Termin', onClick: () => idz('termin') },
     panel: <Fakty termin={{ data: s.data, godzina: s.godzina }} forma={s.forma} osoba={s.osoba} />,
   }
@@ -141,13 +147,13 @@ export function Dane({ s, zmien, idz, wyslij, czeka, umow }: EkranProps & { umow
         <Tabela wiersze={[['Imię i nazwisko', k.imie], ...(k.firma ? [['Firma', k.firma] as [string, string]] : []), ...(k.telefon ? [['Telefon', k.telefon] as [string, string]] : []), ['E-mail', k.email]]} />
         <div className={`kolumna ${s.forma === 'meet' ? 'odstep-l' : 'odstep-xl'}`}>
           <FormaRozmowy s={s} zmien={zmien} />
-          <Kropki pytanie="Wybierz temat rozmowy (opcjonalnie)" opcje={TEMATY} wybrana={s.temat} onWybor={(temat) => zmien({ temat })} />
+          <Temat s={s} zmien={zmien} />
         </div>
       </Uklad>
     )
   }
 
-  const prywatnosc = <>Dane wykorzystam do rozmowy. <a className="link" href="https://rafalkurek.pl" target="_blank" rel="noreferrer">Polityka prywatności</a></>
+  const prywatnosc = <>Dane wykorzystam do rozmowy. <a className="link" href={`https://${PROFIL.www}`} target="_blank" rel="noreferrer">Polityka prywatności</a></>
   return (
     <Uklad
       {...wspolne}
@@ -165,13 +171,13 @@ export function Dane({ s, zmien, idz, wyslij, czeka, umow }: EkranProps & { umow
           <div className="fakt kolor-sukces cale znam" role="status"><Potwierdzone /><span>Mam Twoje zgłoszenie. Resztę już znam.</span></div>
         )}
       </div>
-      <Kropki
+      {!RODZAJ.wstepna ? <Temat s={s} zmien={zmien} /> : <Kropki
         pytanie="Co skłania Cię do rozmowy? (opcjonalnie)"
         opcje={SKLANIA}
         wybrana={s.sklania}
         onWybor={(sklania) => zmien({ sklania })}
         wlasna={{ opcja: COS_INNEGO, wartosc: s.kontakt.cel, onZmiana: (cel) => zmien({ kontakt: { ...s.kontakt, cel } }) }}
-      />
+      />}
     </Uklad>
   )
 }

@@ -2,10 +2,10 @@ import { dzien, klucz, plusDni, zKlucza } from '../src/daty'
 
 const GODZINA = '09:00'
 
-export function kiedyPrzypomniec(data: string, teraz: { data: string; godzina: string }): string | null {
+export function kiedyPrzypomniec(data: string, teraz: { data: string; godzina: string }, godzina = GODZINA): string | null {
   const poniedzialek = zKlucza(data).getDay() === 1
   const dzienWysylki = plusDni(data, poniedzialek ? -3 : -1)
-  return `${dzienWysylki} ${GODZINA}` > `${teraz.data} ${teraz.godzina}` ? dzienWysylki : null
+  return `${dzienWysylki} ${godzina}` > `${teraz.data} ${teraz.godzina}` ? dzienWysylki : null
 }
 
 export const opisPrzypomnienia = (data: string, wysylka: string | null) => (!wysylka ? '' : wysylka === plusDni(data, -1) ? 'Dzień wcześniej' : 'W piątek')

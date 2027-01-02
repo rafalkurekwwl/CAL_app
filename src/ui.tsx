@@ -1,7 +1,7 @@
 import { CSSProperties, ReactNode, useEffect, useId, useRef } from 'react'
 import rafal from './assets/rafal.jpg'
 import { dataPelna, zakres } from './daty'
-import { Forma, Kontakt, Osoba, bledyKontaktu } from './stan'
+import { Forma, Kontakt, Osoba, PROFIL, RODZAJ, bledyKontaktu } from './stan'
 import { Termin } from './terminy'
 
 const SCIEZKI = {
@@ -39,7 +39,7 @@ export function Fakty({ termin, forma, osoba, status }: { termin: Termin; forma:
   return (
     <div className={`kolumna ${status && status !== 'zajety' ? 'odstep-s' : 'odstep-xs'}`}>
       <div className="fakt"><Ikona nazwa="data" kolor={CICHY} /><span className={skreslone}>{dataPelna(termin.data)}</span></div>
-      <div className="fakt"><Ikona nazwa="godzina" kolor={CICHY} /><span className={skreslone}>{zakres(termin.godzina)}</span></div>
+      <div className="fakt"><Ikona nazwa="godzina" kolor={CICHY} /><span className={skreslone}>{zakres(termin.godzina, RODZAJ.minuty)}</span></div>
       <div className="fakt">
         <Ikona nazwa={forma} kolor={CICHY} />
         <span>{forma === 'telefon' ? 'Rozmowa telefoniczna' : osoba ? 'Google Meet, 3 osoby' : 'Google Meet'}</span>
@@ -69,6 +69,7 @@ interface UkladProps {
   stopka?: ReactNode
   uklad?: 'kalendarz' | 'pola'
   mocny?: boolean
+  laduje?: boolean
   dol: ReactNode
   children?: ReactNode
 }
@@ -107,17 +108,17 @@ export function Uklad(p: UkladProps) {
   )
 
   return (
-    <main className="strona">
+    <main className={`strona${p.laduje ? ' laduje' : ''}`}>
       <div className="karta">
         <aside className="panel">
           <div className="panel-gora">
             <div className="autor">
-              <img className="awatar" src={rafal} alt="" />
-              <div className="kolumna"><span className="wartosc">Rafał Kurek</span><span className="podtytul">Strategia marki i strony www</span></div>
+              <img className="awatar" src={PROFIL.zdjecie ? `..${PROFIL.zdjecie}` : rafal} alt="" />
+              <div className="kolumna"><span className="wartosc">{PROFIL.imie}</span><span className="podtytul">{PROFIL.podpis}</span></div>
             </div>
             <div className="kolumna o-rozmowie">
-              <h1 className="tytul">Rozmowa wstępna</h1>
-              <p>Opowiadasz, co ma się zmienić w firmie. Mówię wprost, czy to projekt dla mnie i jaki jest kolejny krok.</p>
+              <h1 className="tytul">{RODZAJ.nazwa}</h1>
+              {RODZAJ.opis && <p>{RODZAJ.opis}</p>}
               {p.dopisek && <p className="dopisek">{p.dopisek}</p>}
             </div>
             {p.panel}
@@ -132,8 +133,8 @@ export function Uklad(p: UkladProps) {
         <section key={p.id} className="zadanie wejscie-ekranu">
           <div className="gora-tel">
             <div className="autor">
-              <img className="awatar" src={rafal} alt="" />
-              <span>Rafał Kurek</span>
+              <img className="awatar" src={PROFIL.zdjecie ? `..${PROFIL.zdjecie}` : rafal} alt="" />
+              <span>{PROFIL.imie}</span>
               {wstecz('')}
             </div>
             {p.krok && <Pasek krok={p.krok} />}
