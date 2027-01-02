@@ -141,7 +141,7 @@ export function Dane({ s, zmien, idz, wyslij, czeka, umow }: EkranProps & { umow
     const k = s.kontakt
     const popraw = <>Coś się nie zgadza? <button type="button" className="link" onClick={() => idz('popraw')}>Popraw dane</button></>
     return (
-      <Uklad {...wspolne} nazwaKroku="Przygotowanie" tytul="Od czego zaczniemy?" opis="Znam Twoje zgłoszenie. Sprawdź dane." stopka={popraw}
+      <Uklad {...wspolne} nazwaKroku="Przygotowanie" tytul="Od czego zaczniemy?" opis={RODZAJ.wstepna ? 'Znam Twoje zgłoszenie. Sprawdź dane.' : 'Mam już Twoje dane. Sprawdź i potwierdź.'} stopka={popraw}
         dol={<><DrugaOsoba s={s} zmien={zmien} dodaj={dodaj} /><Akcja nazwa="Umawiam rozmowę" czeka={czeka} blad={s.blad && (s.komunikat ?? BRAK)} onClick={dalej} prawo={popraw} /></>}
       >
         <Tabela wiersze={[['Imię i nazwisko', k.imie], ...(k.firma ? [['Firma', k.firma] as [string, string]] : []), ...(k.telefon ? [['Telefon', k.telefon] as [string, string]] : []), ['E-mail', k.email]]} />
