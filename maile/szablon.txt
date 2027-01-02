@@ -1,0 +1,30 @@
+{{status}}
+{{termin}}
+
+Dzień dobry,
+{{tresc}}
+{{^odwolanie}}
+
+Rozmowa: {{#telefon}}telefoniczna{{/telefon}}{{^telefon}}Google Meet{{/telefon}}, {{minuty}} minut
+{{#telefon}}Dzwonię na numer: {{telefon}}{{/telefon}}{{^telefon}}Link: https://{{meet}}{{/telefon}}{{#umawia}}
+Umawia: {{umawia}}{{/umawia}}{{#temat_rozmowy}}
+Temat: {{temat_rozmowy}}{{/temat_rozmowy}}{{#poprzedni}}
+Poprzedni termin: {{poprzedni}}{{/poprzedni}}
+{{/odwolanie}}
+{{#przycisk}}
+
+{{przycisk}}:
+{{przycisk_link}}
+{{/przycisk}}
+{{#zmiana}}
+
+Zmiana planów do końca dnia {{zmiana}}
+Przełóż: {{link_przeloz}}
+Odwołaj: {{link_odwolaj}}
+{{/zmiana}}
+
+Pytanie? Wystarczy odpowiedzieć na ten mail.
+
+Rafał Kurek
+Strategia marki i strony www
+https://rafalkurek.pl

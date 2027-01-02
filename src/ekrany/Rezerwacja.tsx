@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from 'react'
 import { dataKrotka, dataPelna, plusDni, zakres } from '../daty'
 import { Akcja, Fakty, Kropki, Potwierdzone, Uklad } from '../ui'
 import { LINK_MEET, MOJ_NUMER, POWODY } from '../stan'
+import { DZIS, TERAZ } from '../terminy'
+import { kiedyPrzypomniec, opisPrzypomnienia } from '../../maile/przypomnienie'
 import { linkGoogle, linkOutlook, pobierzIcs } from '../kalendarz'
 import { EkranProps } from '../App'
 
@@ -41,8 +43,9 @@ export function Gotowe({ s, zmien, idz }: EkranProps) {
   const k = s.kontakt
   const meet = r.forma === 'meet'
   const zmiana = dataKrotka(plusDni(r.data, -1))
+  const przypomnienie = opisPrzypomnienia(r.data, kiedyPrzypomniec(r.data, { data: DZIS, godzina: TERAZ }))
   const kroki = [
-    ['Przypomnienie', 'Przyjdzie mailem dzień przed rozmową'],
+    ...(przypomnienie ? [['Przypomnienie', przypomnienie === 'W piątek' ? 'Przyjdzie mailem w piątek' : 'Przyjdzie mailem dzień przed rozmową']] : []),
     ['Przygotowanie', 'Czytam Twoje odpowiedzi i oglądam stronę'],
     ['Rozmowa', meet ? `Łączymy się przez link o ${r.godzina}` : MOJ_NUMER ? `Dzwonię o ${r.godzina} z numeru ${MOJ_NUMER}` : `Dzwonię o ${r.godzina}`],
   ]

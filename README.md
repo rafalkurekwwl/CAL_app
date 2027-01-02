@@ -42,3 +42,26 @@ Na ekranie „Zanim porozmawiamy” pasujący e-mail i telefon skracają formula
 | `src/stan.ts` | Stan aplikacji, walidacja, lista stanów do podglądu |
 | `src/kalendarz.ts` | Google, Outlook, plik .ics |
 | `src/ekrany/` | Ekrany |
+| `maile/` | Maile rezerwacji |
+
+## Maile (`maile/`)
+
+Plansze „Mail 1” do „Mail 4” z Paper (APP_CAL, `01M9P1ZS555M5J24BZQ3BA7RD8`). Podgląd wszystkich wersji: `npm run dev`, potem `http://localhost:5173/maile.html`. Testy: `npm test`.
+
+| Plik | Zawartość |
+|---|---|
+| `tresci.json` | Tematy, zapowiedzi, treść i przyciski. Teksty zmienia się tylko tutaj |
+| `szablon.html`, `szablon.txt` | Jeden układ dla wszystkich maili i wersja tekstowa |
+| `mail.ts`, `wypelnij.ts` | Składanie maila z danych rozmowy |
+| `przypomnienie.ts` | Kiedy wychodzi przypomnienie |
+| `grafiki/` | Zdjęcie i ikony, do wgrania na serwer |
+
+Zapis w szablonie: `{{pole}}` wstawia wartość, `{{#pole}}...{{/pole}}` pokazuje fragment, gdy pole ma wartość, `{{^pole}}...{{/pole}}`, gdy jest puste. Ten sam szablon użyje Hub.
+
+| Zasada | Wartość |
+|---|---|
+| Przypomnienie | 9:00 dzień wcześniej, przy rozmowie w poniedziałek w piątek o 9:00 |
+| Rezerwacja po tej godzinie | Bez przypomnienia, zdanie o nim znika z potwierdzenia |
+| Druga osoba | Te same maile z wierszem „Umawia”, bez Przełóż, Odwołaj i Wybieram nowy termin |
+| Forma | Bezosobowa, bez Ty i bez Pan/Pani |
+| Odpowiedź | Trafia do skrzynki Rafała |

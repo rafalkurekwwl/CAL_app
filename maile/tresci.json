@@ -1,0 +1,42 @@
+{
+  "potwierdzenie": {
+    "temat": "Rozmowa umówiona: {{dzien}} {{data}}, {{godzina}}",
+    "zapowiedz": "{{#telefon}}Dzwonię na {{telefon}}.{{/telefon}}{{^telefon}}Link do Google Meet jest w środku.{{/telefon}}{{#zmiana}} Termin można zmienić do końca dnia {{zmiana}}.{{/zmiana}}",
+    "status": "Rozmowa umówiona",
+    "tresc": "przed rozmową czytam odpowiedzi z formularza{{#strona}} i oglądam stronę firmy{{/strona}}.{{#przypomnienie}} {{przypomnienie}} przyjdzie przypomnienie.{{/przypomnienie}}",
+    "przycisk": "Dodaj do kalendarza",
+    "przycisk_link": "{{link_kalendarz}}",
+    "ikona": "ok",
+    "kolor": "#1E7B4A"
+  },
+  "przypomnienie": {
+    "temat": "Rozmowa {{kiedy}} o {{godzina}}{{^telefon}}, Google Meet{{/telefon}}",
+    "zapowiedz": "{{#telefon}}Dzwonię na {{telefon}}.{{/telefon}}{{^telefon}}Link do rozmowy jest w środku.{{/telefon}} Wystarczy {{minuty}} minut.",
+    "status": "Przypomnienie o rozmowie",
+    "tresc": "{{minuty}} minut wystarczy, żeby ustalić, co ma się zmienić w firmie i jaki jest kolejny krok. {{#telefon}}Dzwonię punktualnie.{{/telefon}}{{^telefon}}Link otwiera się w przeglądarce.{{/telefon}}",
+    "przycisk": "{{^telefon}}Otwórz Google Meet{{/telefon}}",
+    "przycisk_link": "https://{{meet}}",
+    "ikona": "zegar",
+    "kolor": "#090909"
+  },
+  "przelozenie": {
+    "temat": "Nowy termin rozmowy: {{dzien}} {{data}}, {{godzina}}",
+    "zapowiedz": "Poprzedni termin jest zwolniony.{{^umawia}} Odpowiedzi z formularza zostają.{{/umawia}}",
+    "status": "Nowy termin potwierdzony",
+    "tresc": "poprzedni termin jest zwolniony{{^umawia}}, a odpowiedzi z formularza zostają{{/umawia}}.{{#przypomnienie}} {{przypomnienie}} przyjdzie przypomnienie.{{/przypomnienie}}",
+    "przycisk": "Dodaj do kalendarza",
+    "przycisk_link": "{{link_kalendarz}}",
+    "ikona": "ok",
+    "kolor": "#1E7B4A"
+  },
+  "odwolanie": {
+    "temat": "Rozmowa odwołana: {{dzien}} {{data}}, {{godzina}}",
+    "zapowiedz": "Termin jest zwolniony, nic więcej nie trzeba robić.",
+    "status": "Rozmowa odwołana",
+    "tresc": "termin jest zwolniony, nic więcej nie trzeba robić.{{^umawia}} Gdy temat wróci, wystarczy wybrać nowy dzień. Odpowiedzi z formularza zostają.{{/umawia}}",
+    "przycisk": "{{^umawia}}Wybieram nowy termin{{/umawia}}",
+    "przycisk_link": "{{link_nowy}}",
+    "ikona": "odwolana",
+    "kolor": "#C62836"
+  }
+}
