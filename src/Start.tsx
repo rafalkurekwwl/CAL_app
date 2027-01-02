@@ -35,7 +35,7 @@ async function otworz(): Promise<{ start: Stan; z: string | null }> {
   const bezRozmowy: Stan = { ...zapis, rezerwacja: null, blad: false, menu: false, sprawdzone: false }
   const kontynuacja = !token && !wAdresie && zapis.data && (cel === 'dane' || cel === 'inna')
   if (kontynuacja) return { start: { ...bezRozmowy, ekran: cel as Ekran }, z: kontakt ? z : null }
-  return { start: kontakt ? { ...poczatek(true), kontakt: { ...kontakt, cel: '' } } : poczatek(false), z: kontakt ? z : null }
+  return { start: kontakt ? { ...poczatek(true), kontakt: { ...kontakt, cel: '' }, forma: !kontakt.telefon && RODZAJ.formy.includes('meet') ? 'meet' : RODZAJ.formy[0] } : poczatek(false), z: kontakt ? z : null }
 }
 
 export function Start() {

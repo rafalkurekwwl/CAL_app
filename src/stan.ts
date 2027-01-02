@@ -216,10 +216,11 @@ const cyfry = (v: string) => v.replace(/\D/g, '')
 export const pasujeZgloszenie = (k: Kontakt) =>
   k.email.trim().toLowerCase() === ZE_ZGLOSZENIA.email && cyfry(k.telefon).slice(-9) === cyfry(ZE_ZGLOSZENIA.telefon).slice(-9)
 
+export const zakryte = (v: string) => v.includes('•')
 export const poprawnyEmail = (v: string) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim())
 
 export function bledyKontaktu(k: Kontakt, forma: Forma, zImieniem = true) {
-  const ile = cyfry(k.telefon).length
+  const ile = zakryte(k.telefon) ? 9 : cyfry(k.telefon).length
   const b: Partial<Record<'imie' | 'telefon' | 'email', string>> = {}
   if (zImieniem && !k.imie.trim()) b.imie = 'Wpisz imię i nazwisko'
   if (!ile && forma === 'telefon') b.telefon = 'Wpisz numer telefonu'

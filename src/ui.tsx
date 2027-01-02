@@ -1,7 +1,7 @@
-import { CSSProperties, ReactNode, useEffect, useId, useRef } from 'react'
+import { CSSProperties, ChangeEvent, FocusEvent, ReactNode, useEffect, useId, useRef } from 'react'
 import rafal from './assets/rafal.jpg'
 import { dataPelna, zakres } from './daty'
-import { Forma, Kontakt, Osoba, PROFIL, RODZAJ, bledyKontaktu } from './stan'
+import { Forma, Kontakt, Osoba, PROFIL, RODZAJ, bledyKontaktu, zakryte } from './stan'
 import { Termin } from './terminy'
 
 const SCIEZKI = {
@@ -256,7 +256,14 @@ export function Pole(p: PoleProps) {
     value: p.wartosc,
     placeholder: p.przyklad,
     'aria-invalid': p.blad ? true : undefined,
-    onChange: (e: { target: { value: string } }) => p.onZmiana(e.target.value),
+    onChange: (e: ChangeEvent<HTMLInputElement>) => {
+      const nowa = e.target.value
+      p.onZmiana(zakryte(p.wartosc) && zakryte(nowa) ? (e.nativeEvent as InputEvent).data ?? '' : nowa)
+    },
+    onFocus: (e: FocusEvent<HTMLInputElement>) => {
+      const pole = e.currentTarget
+      if (zakryte(p.wartosc)) requestAnimationFrame(() => pole.select())
+    },
   }
   return (
     <label className={`pole${p.cale ? ' cale' : ''}`} htmlFor={p.id}>
